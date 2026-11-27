@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2024 - 2025  mhahnFr
+ * Copyright (C) 2024 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -75,7 +75,8 @@ public:
         std::lock_guard lock { infoMutex };
         
         maybeAddToStats(info);
-        infos.insert_or_assign(info.getPointer(), std::move(info));
+        infos.erase(info.getPointer());
+        infos.emplace(info.getPointer(), std::move(info));
     }
 
     /**
