@@ -403,7 +403,7 @@ public:
      *
      * @param info the thread information to be registered
      */
-    void addThread(ThreadInfo&& info);
+    void addThread(const ThreadInfo& info);
 
     /**
      * Adds the calling thread.

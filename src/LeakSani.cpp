@@ -868,7 +868,7 @@ void LSan::changeMalloc(MallocInfo&& info) {
     changeMalloc(nullptr, std::move(info));
 }
 
-void LSan::addThread(ThreadInfo&& info) {
+void LSan::addThread(const ThreadInfo& info) {
 #ifdef LSAN_OS_LINUX
     if (threads.contains(info.getId())) {
         return;
