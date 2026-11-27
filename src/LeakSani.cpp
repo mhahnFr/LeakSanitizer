@@ -860,7 +860,8 @@ void LSan::changeMalloc(const ATracker* tracker, MallocInfo&& info) {
     if (behaviour.statsActive()) [[unlikely]] {
         stats.replaceMalloc(it->second.getSize(), info.getSize());
     }
-    infos.insert_or_assign(info.getPointer(), info);
+    infos.erase(info.getPointer());
+    infos.emplace(info.getPointer(), std::move(info));
 }
 
 void LSan::changeMalloc(MallocInfo&& info) {

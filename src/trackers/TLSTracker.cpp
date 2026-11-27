@@ -117,7 +117,8 @@ void TLSTracker::changeMalloc(MallocInfo&& info) {
         getInstance().changeMalloc(this, std::move(info));
         return;
     }
-    infos.insert_or_assign(info.getPointer(), std::move(info));
+    infos.erase(info.getPointer());
+    infos.emplace(info.getPointer(), std::move(info));
 }
 
 auto TLSTracker::maybeChangeMalloc(const MallocInfo& info) -> bool {
