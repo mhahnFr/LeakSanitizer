@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef ATracker_hpp
-#define ATracker_hpp
+#ifndef trackers_ATracker_hpp
+#define trackers_ATracker_hpp
 
 #include <map>
 #include <mutex>
@@ -174,4 +174,4 @@ public:
 };
 }
 
-#endif /* ATracker_hpp */
+#endif /* trackers_ATracker_hpp */
