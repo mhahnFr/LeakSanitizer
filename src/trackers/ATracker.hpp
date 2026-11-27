@@ -89,8 +89,8 @@ public:
      * @param args the arguments to be forwarded
      * @return the result of the given function
      */
-    template<typename F, typename ...Args>
-    inline auto withIgnorationResult(const bool ignore, F&& func, Args&& ...args) -> std::invoke_result_t<F, Args...> {
+    template<typename F, typename... Args>
+    inline auto withIgnorationResult(const bool ignore, F&& func, Args&&... args) -> std::invoke_result_t<F, Args...> {
         static_assert(std::is_invocable_v<F, Args...>,
                       "Given function must be callable with the given arguments");
         static_assert(!std::is_same_v<std::remove_cv_t<std::invoke_result_t<F, Args...>>, void>,
@@ -113,8 +113,8 @@ public:
      * @param func the function to be called
      * @param args the arguments to be forwarded
      */
-    template<typename F, typename ...Args>
-    inline void withIgnoration(const bool ignore, F&& func, Args&& ...args) {
+    template<typename F, typename... Args>
+    inline void withIgnoration(const bool ignore, F&& func, Args&&... args) {
         static_assert(std::is_invocable_v<F, Args...>,
                       "Given function must be callable with the given arguments");
 
