@@ -72,7 +72,7 @@ public:
      * @param info the allocation record to be registered
      */
     inline void addMalloc(MallocInfo&& info) {
-        std::lock_guard lock { infoMutex };
+        const std::scoped_lock lock { infoMutex };
         
         maybeAddToStats(info);
         infos.erase(info.getPointer());
@@ -96,7 +96,7 @@ public:
         static_assert(!std::is_same_v<std::remove_cv_t<std::invoke_result_t<F, Args...>>, void>,
                       "Given function must not return void");
 
-        std::lock_guard lock { mutex };
+        const std::scoped_lock lock { mutex };
         const auto ignored = ignoreMalloc;
         ignoreMalloc = ignore;
         const auto& toReturn = std::invoke(std::forward<F&&>(func), std::forward<Args&&>(args)...);
@@ -118,7 +118,7 @@ public:
         static_assert(std::is_invocable_v<F, Args...>,
                       "Given function must be callable with the given arguments");
 
-        std::lock_guard lock { mutex };
+        const std::scoped_lock lock { mutex };
         const auto ignored = ignoreMalloc;
         ignoreMalloc = ignore;
         std::invoke(std::forward<F&&>(func), std::forward<Args&&>(args)...);
