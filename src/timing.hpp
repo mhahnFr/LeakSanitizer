@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2024 - 2025  mhahnFr
+ * Copyright (C) 2024 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -45,8 +45,8 @@ struct Timings {
 /**
  * This enumeration contains the possible allocation types.
  */
-enum class AllocType {
-    malloc, calloc, realloc, free
+enum class AllocType: std::uint8_t {
+    malloc, calloc, realloc, free,
 };
 
 /**
