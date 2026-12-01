@@ -45,7 +45,7 @@
 #endif
 
 namespace lsan {
-auto getInstance() -> LSan & {
+auto getInstance() -> LSan& {
     static auto* instance = new LSan();
     return *instance;
 }
@@ -99,7 +99,7 @@ namespace {
     }
 }
 
-auto printInformation(std::ostream & out) -> std::ostream & {
+auto printInformation(std::ostream& out) -> std::ostream& {
     using formatter::Style;
     
     out << "Report by " << formatter::format<Style::BOLD>("LeakSanitizer ")
@@ -184,7 +184,7 @@ namespace {
      * @param object the JSON value to deduct suppressions from
      */
     constexpr inline void loadSuppressions(std::vector<suppression::Suppression>& content,
-                                        const simple_json::Value& object) {
+                                           const simple_json::Value& object) {
         if (object.is(simple_json::ValueType::Array)) {
             for (const auto& obj : object.as<simple_json::ValueType::Array>()) {
                 try {
