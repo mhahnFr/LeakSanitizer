@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef Behaviour_hpp
-#define Behaviour_hpp
+#ifndef behaviour_Behaviour_hpp
+#define behaviour_Behaviour_hpp
 
 #include <chrono>
 #include <filesystem>
@@ -119,4 +119,4 @@ static inline auto getFiles(const char* files) -> std::vector<std::filesystem::p
 }
 }
 
-#endif /* Behaviour_hpp */
+#endif /* behaviour_Behaviour_hpp */
