@@ -61,8 +61,8 @@ namespace {
             return path.first;
         }
 
-        const auto& s1 = path.first == nullptr ? std::numeric_limits<std::size_t>::max() : std::strlen(path.first);
-        const auto& s2 = path.second == nullptr ? std::numeric_limits<std::size_t>::max() : std::strlen(path.second);
+        const auto s1 = path.first == nullptr ? std::numeric_limits<std::size_t>::max() : std::strlen(path.first);
+        const auto s2 = path.second == nullptr ? std::numeric_limits<std::size_t>::max() : std::strlen(path.second);
         return s2 < s1 ? path.second : path.first;
     }
 }
@@ -89,7 +89,7 @@ auto MallocInfo::enumerate() -> std::pair<std::size_t, std::size_t> {
     std::size_t count { 0 },
                 bytes { 0 };
 
-    for (const auto& leak : viaMeRecords) {
+    for (const auto leak : viaMeRecords) {
         if (auto& record = leak.get(); isIndirect(record.leakType) && isConsideredGreater(record.leakType, leakType) && !record.suppressed && !record.enumerated) {
             ++count;
             bytes += record.size;
@@ -157,8 +157,8 @@ void MallocInfo::print(std::ostream& stream, unsigned long indent, unsigned long
 
     if (behaviour::getBehaviour().showIndirects() && count > 0) {
         stream << std::endl << indentString << get<Style::AMBER> << "Indirect leak" << (count > 1 ? "s" : "") << ":" << clear<Style::AMBER>;
-        const auto& shouldPrint = count > 1;
-        const auto& newIndent = indent + (shouldPrint ? std::to_string(count).size() : 0) + 3;
+        const auto shouldPrint = count > 1;
+        const auto newIndent = indent + (shouldPrint ? std::to_string(count).size() : 0) + 3;
         forEachIndirect(true, [&](const auto& record) {
             stream << std::endl;
             record.print(stream, newIndent, shouldPrint ? ++number : 0, indent);
