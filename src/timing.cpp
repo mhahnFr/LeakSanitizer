@@ -29,13 +29,15 @@
 #include "formatter/formatter.hpp"
 
 namespace lsan::timing {
-/**
- * Returns the timing mapping.
- *
- * @return the mapping with the timings
- */
-static inline auto getTimingMap() -> std::map<AllocType, Timings>& {
-    return getInstance().getTimingMap();
+namespace {
+    /**
+     * Returns the timing mapping.
+     *
+     * @return the mapping with the timings
+     */
+    constexpr inline auto getTimingMap() -> std::map<AllocType, Timings>& {
+        return getInstance().getTimingMap();
+    }
 }
 
 void addSystemTime(const std::chrono::nanoseconds duration, const AllocType type) {
@@ -58,80 +60,82 @@ void addTotalTime(const std::chrono::nanoseconds duration, const AllocType type)
     getTimingMap()[type].total.push_back(duration);
 }
 
-/**
- * Returns the minimal, maximal and average value of the given nanoseconds.
- *
- * @param values the values to examine
- * @return the minimal, maximal and average values
- */
-static inline auto getMinMaxAvg(std::deque<std::chrono::nanoseconds> values) -> std::tuple<std::chrono::nanoseconds,std::chrono::nanoseconds, double, double> {
-    std::sort(values.begin(), values.end());
-    std::chrono::nanoseconds total { 0 }, min { std::chrono::nanoseconds::max() }, max { 0 };
-    for (const auto& value : values) {
-        total += value;
-        if (value < min) {
-            min = value;
+namespace {
+    /**
+     * Returns the minimal, maximal and average value of the given nanoseconds.
+     *
+     * @param values the values to examine
+     * @return the minimal, maximal and average values
+     */
+    constexpr inline auto getMinMaxAvg(std::deque<std::chrono::nanoseconds> values) -> std::tuple<std::chrono::nanoseconds,std::chrono::nanoseconds, double, double> {
+        std::ranges::sort(values);
+        std::chrono::nanoseconds total { 0 }, min { std::chrono::nanoseconds::max() }, max { 0 };
+        for (const auto& value : values) {
+            total += value;
+            if (value < min) {
+                min = value;
+            }
+            if (value > max) {
+                max = value;
+            }
         }
-        if (value > max) {
-            max = value;
+        auto median = .0;
+        if (values.size() % 2 == 0) {
+            const auto value1 = values[values.size() / 2];
+            const auto value2 = values[values.size() / 2 + 1];
+            median = double(value1.count() + value2.count()) / 2;
+        } else {
+            median = double(values[values.size() / 2].count());
         }
+        return std::make_tuple(min, max, double(total.count()) / double(values.size()), median);
     }
-    double median { 0 };
-    if (values.size() % 2 == 0) {
-        const auto& value1 = values[values.size() / 2];
-        const auto& value2 = values[values.size() / 2 + 1];
-        median = (value1.count() + value2.count()) / 2;
-    } else {
-        median = values[values.size() / 2].count();
+
+    constexpr inline auto operator<<(std::ostream& out, const Timings& timings) -> std::ostream& {
+        using namespace formatter;
+
+        if (timings.tracking.empty() || timings.locking.empty() || timings.system.empty() || timings.total.empty()) {
+            return out << format<Style::ITALIC>("(Not available)") << std::endl;
+        }
+
+        const auto [systemMin, systemMax, systemAvg, systemMed] = getMinMaxAvg(timings.system);
+        const auto [lockingMin, lockingMax, lockingAvg, lockingMed] = getMinMaxAvg(timings.locking);
+        const auto [trackingMin, trackingMax, trackingAvg, trackingMed] = getMinMaxAvg(timings.tracking);
+        const auto [totalMin, totalMax, totalAvg, totalMed] = getMinMaxAvg(timings.total);
+
+        out << "  System time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
+            << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
+
+            << get<Style::GREEN>   << systemMin.count() << " ns, " << clear<Style::GREEN>
+            << get<Style::RED>     << systemMax.count() << " ns, " << clear<Style::RED>
+            << get<Style::MAGENTA> << systemAvg         << " ns, " << clear<Style::MAGENTA>
+            << get<Style::BOLD>    << systemMed         << " ns" << clear<Style::BOLD> << std::endl
+
+            << " Locking time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
+            << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
+
+            << get<Style::GREEN>   << lockingMin.count() << " ns, " << clear<Style::GREEN>
+            << get<Style::RED>     << lockingMax.count() << " ns, " << clear<Style::RED>
+            << get<Style::MAGENTA> << lockingAvg         << " ns, " << clear<Style::MAGENTA>
+            << get<Style::BOLD>    << lockingMed         << " ns" << clear<Style::BOLD> << std::endl
+
+            << "Tracking time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
+            << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
+
+            << get<Style::GREEN>   << trackingMin.count() << " ns, " << clear<Style::GREEN>
+            << get<Style::RED>     << trackingMax.count() << " ns, " << clear<Style::RED>
+            << get<Style::MAGENTA> << trackingAvg         << " ns, " << clear<Style::MAGENTA>
+            << get<Style::BOLD>    << trackingMed         << " ns" << clear<Style::BOLD> << std::endl
+
+            << "   Total time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
+            << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
+
+            << get<Style::GREEN>   << totalMin.count() << " ns, " << clear<Style::GREEN>
+            << get<Style::RED>     << totalMax.count() << " ns, " << clear<Style::RED>
+            << get<Style::MAGENTA> << totalAvg         << " ns, " << clear<Style::MAGENTA>
+            << get<Style::BOLD>    << totalMed         << " ns" << clear<Style::BOLD> << std::endl;
+
+        return out;
     }
-    return std::make_tuple(min, max, static_cast<double>(total.count()) / values.size(), median);
-}
-
-static inline auto operator<<(std::ostream& out, const Timings& timings) -> std::ostream& {
-    using namespace formatter;
-
-    if (timings.tracking.empty() || timings.locking.empty() || timings.system.empty() || timings.total.empty()) {
-        return out << format<Style::ITALIC>("(Not available)") << std::endl;
-    }
-    
-    const auto& [systemMin, systemMax, systemAvg, systemMed] = getMinMaxAvg(timings.system);
-    const auto& [lockingMin, lockingMax, lockingAvg, lockingMed] = getMinMaxAvg(timings.locking);
-    const auto& [trackingMin, trackingMax, trackingAvg, trackingMed] = getMinMaxAvg(timings.tracking);
-    const auto& [totalMin, totalMax, totalAvg, totalMed] = getMinMaxAvg(timings.total);
-
-    out << "  System time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
-        << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
-
-        << get<Style::GREEN>   << systemMin.count() << " ns, " << clear<Style::GREEN>
-        << get<Style::RED>     << systemMax.count() << " ns, " << clear<Style::RED>
-        << get<Style::MAGENTA> << systemAvg         << " ns, " << clear<Style::MAGENTA>
-        << get<Style::BOLD>    << systemMed         << " ns" << clear<Style::BOLD> << std::endl
-
-        << " Locking time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
-        << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
-
-        << get<Style::GREEN>   << lockingMin.count() << " ns, " << clear<Style::GREEN>
-        << get<Style::RED>     << lockingMax.count() << " ns, " << clear<Style::RED>
-        << get<Style::MAGENTA> << lockingAvg         << " ns, " << clear<Style::MAGENTA>
-        << get<Style::BOLD>    << lockingMed         << " ns" << clear<Style::BOLD> << std::endl
-
-        << "Tracking time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
-        << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
-
-        << get<Style::GREEN>   << trackingMin.count() << " ns, " << clear<Style::GREEN>
-        << get<Style::RED>     << trackingMax.count() << " ns, " << clear<Style::RED>
-        << get<Style::MAGENTA> << trackingAvg         << " ns, " << clear<Style::MAGENTA>
-        << get<Style::BOLD>    << trackingMed         << " ns" << clear<Style::BOLD> << std::endl
-
-        << "   Total time (" << format<Style::GREEN>("min") << ", " << format<Style::RED>("max") << ", "
-        << format<Style::MAGENTA>("avg") << ", " << format<Style::BOLD>("med") << "): "
-
-        << get<Style::GREEN>   << totalMin.count() << " ns, " << clear<Style::GREEN>
-        << get<Style::RED>     << totalMax.count() << " ns, " << clear<Style::RED>
-        << get<Style::MAGENTA> << totalAvg         << " ns, " << clear<Style::MAGENTA>
-        << get<Style::BOLD>    << totalMed         << " ns" << clear<Style::BOLD> << std::endl;
-
-    return out;
 }
 
 auto printTimings(std::ostream& out) -> std::ostream& {
