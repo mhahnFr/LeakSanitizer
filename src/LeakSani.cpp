@@ -69,33 +69,35 @@ std::atomic_bool LSan::crashed = false;
 
 extern "C" const char** environ;
 
-/**
- * Aligns the given pointer to the next machine word.
- *
- * @param ptr the pointer to be aligned
- * @param up whether to round up
- * @return the aligned pointer
- */
-static constexpr inline auto align(uintptr_t ptr, const bool up = true) -> uintptr_t {
-    if (constexpr auto alignment = sizeof(void*); ptr % alignment != 0) {
-        if (up) {
-            ptr = ptr + alignment - ptr % alignment;
-        } else {
-            ptr = ptr - alignment + ptr % alignment;
+namespace {
+    /**
+     * Aligns the given pointer to the next machine word.
+     *
+     * @param ptr the pointer to be aligned
+     * @param up whether to round up
+     * @return the aligned pointer
+     */
+    constexpr inline auto align(uintptr_t ptr, const bool up = true) -> uintptr_t {
+        if (constexpr auto alignment = sizeof(void*); ptr % alignment != 0) {
+            if (up) {
+                ptr = ptr + alignment - (ptr % alignment);
+            } else {
+                ptr = ptr - alignment + (ptr % alignment);
+            }
         }
+        return ptr;
     }
-    return ptr;
-}
 
-/**
- * Aligns the given pointer to the next machine word.
- *
- * @param ptr the pointer to be aligned
- * @param up whether to round up
- * @return the aligned pointer
- */
-static inline auto align(const void* ptr, const bool up = true) -> uintptr_t {
-    return align(uintptr_t(ptr), up);
+    /**
+     * Aligns the given pointer to the next machine word.
+     *
+     * @param ptr the pointer to be aligned
+     * @param up whether to round up
+     * @return the aligned pointer
+     */
+    constexpr inline auto align(const void* ptr, const bool up = true) -> uintptr_t {
+        return align(uintptr_t(ptr), up);
+    }
 }
 
 auto LSan::findWithSpecials(void* ptr) -> decltype(infos)::iterator {
@@ -195,75 +197,77 @@ void LSan::classifyRecord(MallocInfo& info, const LeakType& currentType, const b
     }
 }
 
-/**
- * Returns the stack begin of the given thread.
- *
- * @param thread the POSIX thread
- * @return the stack begin
- */
-static inline auto findStackBegin(pthread_t thread = pthread_self()) -> void* {
-    void* toReturn;
+namespace {
+    /**
+     * Returns the stack begin of the given thread.
+     *
+     * @param thread the POSIX thread
+     * @return the stack begin
+     */
+    constexpr inline auto findStackBegin(pthread_t thread = pthread_self()) -> void* {
+        void* toReturn = nullptr;
 
 #ifdef LSAN_OS_MACOS
-    toReturn = pthread_get_stackaddr_np(thread);
+        toReturn = pthread_get_stackaddr_np(thread);
 #elifdef LSAN_OS_LINUX
-    pthread_attr_t attr;
-    std::size_t ignored;
-    if (pthread_getattr_np(thread, &attr) != 0) [[unlikely]] {
-        throw std::runtime_error("Failed to gather thread attributes");
-    }
-    if (pthread_attr_getstack(&attr, &toReturn, &ignored) != 0) [[unlikely]] {
+        pthread_attr_t attr;
+        std::size_t ignored;
+        if (pthread_getattr_np(thread, &attr) != 0) [[unlikely]] {
+            throw std::runtime_error("Failed to gather thread attributes");
+        }
+        if (pthread_attr_getstack(&attr, &toReturn, &ignored) != 0) [[unlikely]] {
+            pthread_attr_destroy(&attr);
+            throw std::runtime_error("Failed to gather stack address");
+        }
         pthread_attr_destroy(&attr);
-        throw std::runtime_error("Failed to gather stack address");
-    }
-    pthread_attr_destroy(&attr);
 #endif
 
-    return toReturn;
-}
+        return toReturn;
+    }
 
-/**
- * Returns the stack size of the given POSIX thread.
- *
- * @param thread the POSIX thread
- * @return the stack size
- */
-static inline auto findStackSize(pthread_t thread = pthread_self()) -> std::size_t {
-    std::size_t toReturn;
+    /**
+     * Returns the stack size of the given POSIX thread.
+     *
+     * @param thread the POSIX thread
+     * @return the stack size
+     */
+    constexpr inline auto findStackSize(pthread_t thread = pthread_self()) -> std::size_t {
+        auto toReturn = 0ZU;
 
 #ifdef LSAN_OS_MACOS
-    toReturn = pthread_get_stacksize_np(thread);
+        toReturn = pthread_get_stacksize_np(thread);
 #elifdef LSAN_OS_LINUX
-    pthread_attr_t attr;
-    if (pthread_getattr_np(thread, &attr) != 0) [[unlikely]] {
-        throw std::runtime_error("Failed to gather thread attributes");
-    }
-    if (pthread_attr_getstacksize(&attr, &toReturn) != 0) [[unlikely]] {
+        pthread_attr_t attr;
+        if (pthread_getattr_np(thread, &attr) != 0) [[unlikely]] {
+            throw std::runtime_error("Failed to gather thread attributes");
+        }
+        if (pthread_attr_getstacksize(&attr, &toReturn) != 0) [[unlikely]] {
+            pthread_attr_destroy(&attr);
+            throw std::runtime_error("Failed to gather stack size");
+        }
         pthread_attr_destroy(&attr);
-        throw std::runtime_error("Failed to gather stack size");
-    }
-    pthread_attr_destroy(&attr);
 #endif
 
-    return toReturn;
-}
+        return toReturn;
+    }
 
-/**
- * If the given pointer is a TLSTracker, it is deleted and the thread-local
- * value is set to point to the global tracker instance.
- *
- * @param value the thread-local value
- */
-static inline void destroySaniKey(void* value) {
-    if (auto& globalInstance = getInstance(); value != std::addressof(globalInstance)) {
-        pthread_setspecific(globalInstance.getTlsKey(), std::addressof(globalInstance));
-        auto tracker = static_cast<trackers::ATracker*>(value);
-        if (!LSan::preventDealloc) {
-            globalInstance.withIgnoration(true, [&tracker] {
-                delete tracker;
-            });
-        } else {
-            tracker->needsDealloc = true;
+    /**
+     * If the given pointer is a TLSTracker, it is deleted and the thread-local
+     * value is set to point to the global tracker instance.
+     *
+     * @param value the thread-local value
+     */
+    constexpr inline void destroySaniKey(void* value) {
+        if (auto& globalInstance = getInstance(); value != std::addressof(globalInstance)) {
+            pthread_setspecific(globalInstance.getTlsKey(), std::addressof(globalInstance));
+            auto* tracker = static_cast<trackers::ATracker*>(value);
+            if (!LSan::preventDealloc) {
+                globalInstance.withIgnoration(true, [&tracker] {
+                    delete tracker;
+                });
+            } else {
+                tracker->needsDealloc = true;
+            }
         }
     }
 }
@@ -338,77 +342,79 @@ void LSan::classifyObjC(std::deque<MallocInfo::Ref>& records) {
     delete[] classes;
 }
 
+namespace {
 #ifdef LSAN_OS_LINUX
-/** The @c std::thread::id of the thread that performed the kill. */
-static std::thread::id killId;
-/** Whether to keep the killed threads paused.                    */
-volatile static bool holding = true;
+    /** The @c std::thread::id of the thread that performed the kill. */
+    std::thread::id killId;
+    /** Whether to keep the killed threads paused.                    */
+    volatile bool holding = true;
 
-/**
- * If the calling thread has not performed the kill, it is paused and the stack
- * pointer is registered.
- */
-static void holdOn(int) {
-    if (std::this_thread::get_id() != killId) {
-        getInstance().setSP(__builtin_frame_address(0));
-        while (holding); // FIXME: Use a condition variable
+    /**
+     * If the calling thread has not performed the kill, it is paused and the stack
+     * pointer is registered.
+     */
+    void holdOn(int) {
+        if (std::this_thread::get_id() != killId) {
+            getInstance().setSP(__builtin_frame_address(0));
+            while (holding); // FIXME: Use a condition variable
+        }
     }
-}
 #endif
 
-/**
- * Attempts to suspend the referred thread.
- *
- * @param info the thread to be suspended
- * @return whether the thread was suspended successfully
- */
-static inline auto suspendThread(const ThreadInfo& info) -> bool {
-    auto toReturn = false;
+    /**
+     * Attempts to suspend the referred thread.
+     *
+     * @param info the thread to be suspended
+     * @return whether the thread was suspended successfully
+     */
+    constexpr inline auto suspendThread(const ThreadInfo& info) -> bool {
+        auto toReturn = false;
 #ifdef LSAN_OS_MACOS
-    toReturn = thread_suspend(pthread_mach_thread_np(info.getThread())) == KERN_SUCCESS;
+        toReturn = thread_suspend(pthread_mach_thread_np(info.getThread())) == KERN_SUCCESS;
 #elifdef LSAN_OS_LINUX
-    killId = std::this_thread::get_id();
-    toReturn = pthread_kill(info.getThread(), SIGUSR1) == 0;
+        killId = std::this_thread::get_id();
+        toReturn = pthread_kill(info.getThread(), SIGUSR1) == 0;
 #endif
-    return toReturn;
-}
+        return toReturn;
+    }
 
-/**
- * Attempts to resume the referred thread.
- *
- * @param info the thread to be resumed
- * @return whether the thread was resumed successfully
- */
-static inline auto resumeThread(const ThreadInfo& info) -> bool {
-    auto toReturn = false;
+    /**
+     * Attempts to resume the referred thread.
+     *
+     * @param info the thread to be resumed
+     * @return whether the thread was resumed successfully
+     */
+    constexpr inline auto resumeThread(const ThreadInfo& info) -> bool {
+        auto toReturn = false;
 #ifdef LSAN_OS_MACOS
-    toReturn = thread_resume(pthread_mach_thread_np(info.getThread())) == KERN_SUCCESS;
+        toReturn = thread_resume(pthread_mach_thread_np(info.getThread())) == KERN_SUCCESS;
 #elifdef LSAN_OS_LINUX
-    (void) info;
-    toReturn = true;
+        (void) info;
+        toReturn = true;
 #endif
-    return toReturn;
-}
+        return toReturn;
+    }
 
-/**
- * Returns the current stack pointer of the referred thread.
- *
- * @param info the thread
- * @return the current stack pointer
- */
-static inline auto getStackPointer(const ThreadInfo& info) -> uintptr_t {
-    uintptr_t toReturn;
+    /**
+     * Returns the current stack pointer of the referred thread.
+     *
+     * @param info the thread
+     * @return the current stack pointer
+     */
+    constexpr inline auto getStackPointer(const ThreadInfo& info) -> uintptr_t {
+        uintptr_t toReturn = 0;
 #ifdef LSAN_OS_MACOS
-    auto count = std::size_t(0);
-    if (thread_get_register_pointer_values(pthread_mach_thread_np(info.getThread()),
-                                           &toReturn, &count, nullptr) != KERN_INSUFFICIENT_BUFFER_SIZE) [[unlikely]]
+        auto count = 0ZU;
+        if (thread_get_register_pointer_values(pthread_mach_thread_np(info.getThread()),
+                                               &toReturn, &count, nullptr) != KERN_INSUFFICIENT_BUFFER_SIZE) [[unlikely]]
 #elifdef LSAN_OS_LINUX
-    void* sp;
-    while ((sp = info.getSP()) == nullptr);
-    return uintptr_t(sp);
+        void* sp;
+        while ((sp = info.getSP()) == nullptr);
+        return uintptr_t(sp);
 #endif
         toReturn = uintptr_t(info.getStackTop()) - info.getStackSize();
-    return toReturn;
+        return toReturn;
+    }
 }
 
 #ifdef LSAN_OS_LINUX
@@ -624,51 +630,51 @@ for (const auto& leak : (records)) {                              \
     return toReturn;
 }
 
-/**
- * @brief Creates and returns a thread-local storage key with the function
- * @c destroySaniKey as destructor.
- *
- * @return the thread-local storage key
- * @throws std::runtime_error if the key could not be created
- */
-static inline auto createSaniKey() -> pthread_key_t {
-    pthread_key_t key;
-    if (pthread_key_create(&key, destroySaniKey) != 0) [[unlikely]] {
-        throw std::runtime_error("Could not create TLS key!");
-    }
-    return key;
-}
-
 namespace {
-/**
- * Wrapper class used to delay initialization to the point where global variables
- * are constructed.
- */
-struct Initializer {
-    inline Initializer() noexcept {
-        getTracker().withIgnoration(true, [] {
-            if (LOAD_FUNC(void(*)(void(*)()), tryCatch_setTerminateHandler); tryCatch_setTerminateHandler != nullptr) {
-                tryCatch_setTerminateHandler(mhExceptionHandler);
-            }
-#ifdef LSAN_OS_MACOS
-            objc_setUncaughtExceptionHandler(objcExceptionHandler);
-#endif
-        });
+    /**
+     * @brief Creates and returns a thread-local storage key with the function
+     * @c destroySaniKey as destructor.
+     *
+     * @return the thread-local storage key
+     * @throws std::runtime_error if the key could not be created
+     */
+    constexpr inline auto createSaniKey() -> pthread_key_t {
+        pthread_key_t key;
+        if (pthread_key_create(&key, destroySaniKey) != 0) [[unlikely]] {
+            throw std::runtime_error("Could not create TLS key!");
+        }
+        return key;
     }
-};
 
-/** The hidden global variable delaying the initialization of some systems. */
-Initializer initializer __attribute__((used));
-}
+    /**
+     * Wrapper class used to delay initialization to the point where global variables
+     * are constructed.
+     */
+    struct Initializer {
+        inline Initializer() noexcept {
+            getTracker().withIgnoration(true, [] {
+                if (LOAD_FUNC(void(*)(void(*)()), tryCatch_setTerminateHandler); tryCatch_setTerminateHandler != nullptr) {
+                    tryCatch_setTerminateHandler(mhExceptionHandler);
+                }
+    #ifdef LSAN_OS_MACOS
+                objc_setUncaughtExceptionHandler(objcExceptionHandler);
+    #endif
+            });
+        }
+    };
 
-static inline auto getSignalStack() -> void* {
-    return
-#ifdef LSAN_OS_MACOS
-        signals::createAlternativeStack(real::malloc)
-#elifdef LSAN_OS_LINUX
-        nullptr
-#endif
-        ;
+    /** The hidden global variable delaying the initialization of some systems. */
+    const Initializer initializer __attribute__((used));
+
+    constexpr inline auto getSignalStack() -> void* {
+        return
+    #ifdef LSAN_OS_MACOS
+            signals::createAlternativeStack(real::malloc)
+    #elifdef LSAN_OS_LINUX
+            nullptr
+    #endif
+            ;
+    }
 }
 
 LSan::LSan(): saniKey(createSaniKey()), signalStack(getSignalStack()) {
@@ -909,173 +915,175 @@ auto LSan::getSystemLibrariesCached() -> const std::vector<std::regex>& {
     return *systemLibraries;
 }
 
-/**
- * Prints a deprecation notice using the given information.
- *
- * @param out the output stream to print to
- * @param envName the name of the variable in the environment
- * @param message the deprecation message
- */
-static inline void printDeprecation(std::ostream& out, const std::string& envName, const std::string&  message) {
-    using namespace formatter;
-    
-    out << format<Style::RED>("  --   " + formatString<Style::BOLD>(envName) + " " + message + "!") << std::endl;
-}
+namespace {
+    /**
+     * Prints a deprecation notice using the given information.
+     *
+     * @param out the output stream to print to
+     * @param envName the name of the variable in the environment
+     * @param message the deprecation message
+     */
+    constexpr inline void printDeprecation(std::ostream& out, const std::string& envName, const std::string&  message) {
+        using namespace formatter;
 
-/**
- * This function prints the deprecation warnings for deprecated variables
- * found in the environment.
- *
- * @param out the output stream to print to
- * @return the given output stream
- */
-static inline auto maybeShowDeprecationWarnings(std::ostream& out) -> std::ostream& {
-    using namespace formatter;
+        out << format<Style::RED>("  --   " + formatString<Style::BOLD>(envName) + " " + message + "!") << std::endl;
+    }
 
-    std::ostringstream oss;
-    if (has("LSAN_PRINT_STATS_ON_EXIT")) [[unlikely]] {
-        printDeprecation(oss, "LSAN_PRINT_STATS_ON_EXIT", "is no longer supported and "
-                         + formatString<Style::BOLD>("deprecated since version 1.7"));
-    }
-    if (has("LSAN_PRINT_LICENSE")) [[unlikely]] {
-        printDeprecation(oss, "LSAN_PRINT_LICENSE", "is no longer supported and "
-                         + formatString<Style::BOLD>("deprecated since version 1.8"));
-    }
-    if (has("LSAN_PRINT_WEBSITE")) [[unlikely]] {
-        printDeprecation(oss, "LSAN_PRINT_WEBSITE", "is no longer supported and "
-                         + formatString<Style::BOLD>("deprecated since version 1.8"));
-    }
-    if (has("LSAN_FIRST_PARTY_THRESHOLD")) [[unlikely]] {
-        printDeprecation(oss, "LSAN_FIRST_PARTY_THRESHOLD", "is no longer supported and "
-                         + formatString<Style::BOLD>("deprecated since version 1.11"));
-    }
-    if (has("LSAN_FIRST_PARTY_REGEX")) [[unlikely]] {
-        printDeprecation(oss, "LSAN_FIRST_PARTY_REGEX", "is no longer supported and "
-                         + formatString<Style::BOLD>("deprecated since version 1.11"));
-    }
-    if (has("LSAN_LEAK_COUNT")) [[unlikely]] {
-        printDeprecation(oss, "LSAN_LEAK_COUNT", "is no longer supported and "
-                         + formatString<Style::BOLD>("deprecated since version 1.11"));
-    }
-    if (const auto& str = oss.str(); !str.empty()) [[unlikely]] {
-        out << std::endl << format<Style::RED>("Warnings:") << std::endl << str;
-    }
-    return out;
-}
+    /**
+     * This function prints the deprecation warnings for deprecated variables
+     * found in the environment.
+     *
+     * @param out the output stream to print to
+     * @return the given output stream
+     */
+    constexpr inline auto maybeShowDeprecationWarnings(std::ostream& out) -> std::ostream& {
+        using namespace formatter;
 
-/**
- * Prints warnings about the usage of unknown @c LSAN_* environment variables.
- *
- * @param out the output stream to print onto
- * @return the given output stream
- */
-static inline auto showIgnoration(std::ostream& out) -> std::ostream& {
-    using namespace formatter;
-    auto first = true;
-    for (auto it = environ; *it != nullptr; ++it) {
-        constexpr const char* VARS[] = {
-            "LSAN_SUPPRESSION_FILES",
-            "LSAN_SYSTEM_LIBRARY_FILES",
-            "LSAN_CALLSTACK_SIZE",
-            "LSAN_SUPPRESSION_DEVELOPER",
-            "LSAN_INDIRECT_LEAKS",
-            "LSAN_REACHABLE_LEAKS",
-            "LSAN_HUMAN_PRINT",
-            "LSAN_PRINT_COUT",
-            "LSAN_PRINT_FORMATTED",
-            "LSAN_INVALID_CRASH",
-            "LSAN_INVALID_FREE",
-            "LSAN_FREE_NULL",
-            "LSAN_ZERO_ALLOCATION",
-            "LSAN_PRINT_EXIT_POINT",
-            "LSAN_PRINT_BINARIES",
-            "LSAN_PRINT_FUNCTIONS",
-            "LSAN_RELATIVE_PATHS",
-            "LSAN_STATS_ACTIVE",
-            "LSAN_AUTO_STATS",
-
-            // Deprecated, so don't show ignoration:
-            "LSAN_PRINT_STATS_ON_EXIT",
-            "LSAN_PRINT_LICENSE",
-            "LSAN_PRINT_WEBSITE",
-            "LSAN_FIRST_PARTY_THRESHOLD",
-            "LSAN_FIRST_PARTY_REGEX",
-            "LSAN_LEAK_COUNT",
-        };
-        const auto line = std::string(*it);
-        const auto equal = line.find('=');
-        if (const auto var = std::string(*it, equal == std::string::npos ? line.size() : equal);
-            strncmp(*it, "LSAN_", 5) == 0 && std::ranges::find(VARS, var) == std::end(VARS)) {
-            if (first) {
-                first = false;
-                out << std::endl << get<Style::BOLD, Style::AMBER> << "Unknown environment variables ignored:" << std::endl;
-            }
-            out << hinter::hintBegin << "\"" << var << "\"" << std::endl;
+        std::ostringstream oss;
+        if (has("LSAN_PRINT_STATS_ON_EXIT")) [[unlikely]] {
+            printDeprecation(oss, "LSAN_PRINT_STATS_ON_EXIT", "is no longer supported and "
+                             + formatString<Style::BOLD>("deprecated since version 1.7"));
         }
-    }
-    if (!first) {
-        out << clear<Style::BOLD, Style::AMBER>;
-    }
-    return out;
-}
-
-/**
- * Prints the content of the given allocation record.
- *
- * @param out the output stream to print onto
- * @param info the allocation record
- */
-static inline void printRecord(std::ostream& out, const MallocInfo& info) {
-    const auto ptr = static_cast<void**>(info.getPointer());
-    for (std::size_t i = 0; i < info.getSize() / 8; ++i) {
-        out << ptr[i] << ", ";
-    }
-    out << std::endl << info.getPointer() << " ";
-}
-
-/**
- * @brief Prints the given allocation records.
- *
- * Only those records matching the given leak type are printed. No record is
- * printed more than once.
- *
- * @param records      the records to be printed
- * @param out          the output stream to print onto
- * @param allowed      which leak type to be printed
- * @param printContent whether to print the content of the represented memory
- * @return whether at least one record was printed
- */
-static inline auto printRecords(const std::deque<MallocInfo::Ref>& records, std::ostream& out,
-                                const LeakType allowed, const bool printContent = false) -> bool {
-    auto toReturn = false;
-    for (const auto& leak : records) {
-        if (auto& record = leak.get(); !record.printedInRoot && !record.suppressed && record.leakType == allowed) {
-            if (printContent) [[unlikely]] {
-                printRecord(out, record);
-            }
-            out << record << std::endl;
-            record.printedInRoot = true;
-            toReturn = true;
+        if (has("LSAN_PRINT_LICENSE")) [[unlikely]] {
+            printDeprecation(oss, "LSAN_PRINT_LICENSE", "is no longer supported and "
+                             + formatString<Style::BOLD>("deprecated since version 1.8"));
         }
+        if (has("LSAN_PRINT_WEBSITE")) [[unlikely]] {
+            printDeprecation(oss, "LSAN_PRINT_WEBSITE", "is no longer supported and "
+                             + formatString<Style::BOLD>("deprecated since version 1.8"));
+        }
+        if (has("LSAN_FIRST_PARTY_THRESHOLD")) [[unlikely]] {
+            printDeprecation(oss, "LSAN_FIRST_PARTY_THRESHOLD", "is no longer supported and "
+                             + formatString<Style::BOLD>("deprecated since version 1.11"));
+        }
+        if (has("LSAN_FIRST_PARTY_REGEX")) [[unlikely]] {
+            printDeprecation(oss, "LSAN_FIRST_PARTY_REGEX", "is no longer supported and "
+                             + formatString<Style::BOLD>("deprecated since version 1.11"));
+        }
+        if (has("LSAN_LEAK_COUNT")) [[unlikely]] {
+            printDeprecation(oss, "LSAN_LEAK_COUNT", "is no longer supported and "
+                             + formatString<Style::BOLD>("deprecated since version 1.11"));
+        }
+        if (const auto& str = oss.str(); !str.empty()) [[unlikely]] {
+            out << std::endl << format<Style::RED>("Warnings:") << std::endl << str;
+        }
+        return out;
     }
-    return toReturn;
-}
 
-static inline auto operator<<(std::ostream& out, const LeakKindStats& stats) -> std::ostream& {
-    using namespace formatter;
+    /**
+     * Prints warnings about the usage of unknown @c LSAN_* environment variables.
+     *
+     * @param out the output stream to print onto
+     * @return the given output stream
+     */
+    constexpr inline auto showIgnoration(std::ostream& out) -> std::ostream& {
+        using namespace formatter;
+        auto first = true;
+        for (auto it = environ; *it != nullptr; ++it) {
+            constexpr const char* VARS[] = {
+                "LSAN_SUPPRESSION_FILES",
+                "LSAN_SYSTEM_LIBRARY_FILES",
+                "LSAN_CALLSTACK_SIZE",
+                "LSAN_SUPPRESSION_DEVELOPER",
+                "LSAN_INDIRECT_LEAKS",
+                "LSAN_REACHABLE_LEAKS",
+                "LSAN_HUMAN_PRINT",
+                "LSAN_PRINT_COUT",
+                "LSAN_PRINT_FORMATTED",
+                "LSAN_INVALID_CRASH",
+                "LSAN_INVALID_FREE",
+                "LSAN_FREE_NULL",
+                "LSAN_ZERO_ALLOCATION",
+                "LSAN_PRINT_EXIT_POINT",
+                "LSAN_PRINT_BINARIES",
+                "LSAN_PRINT_FUNCTIONS",
+                "LSAN_RELATIVE_PATHS",
+                "LSAN_STATS_ACTIVE",
+                "LSAN_AUTO_STATS",
 
-    // TODO: Maybe split between direct and indirect?
-    out << format<Style::BOLD>("Summary:") << std::endl
-        << "Total: " << stats.getTotal() << " leak" << (stats.getTotal() == 1 ? "" : "s")
-                     << " (" << bytesToString(stats.getTotalBytes()) << ")" << std::endl
-        << "       " << get<Style::BOLD> << stats.getTotalLost() << " leak" << (stats.getTotalLost() == 1 ? "" : "s")
-                     << " (" << bytesToString(stats.getLostBytes()) << ") lost" << clear<Style::BOLD> << std::endl
-        << "       " << stats.getTotalReachable() << " leak" << (stats.getTotalReachable() == 1 ? "" : "s")
-                     << " (" << bytesToString(stats.getReachableBytes()) << ") reachable";
-    if (!behaviour::getBehaviour().showReachables()) {
-        out << format<Style::ITALIC>(" (not shown)");
+                // Deprecated, so don't show ignoration:
+                "LSAN_PRINT_STATS_ON_EXIT",
+                "LSAN_PRINT_LICENSE",
+                "LSAN_PRINT_WEBSITE",
+                "LSAN_FIRST_PARTY_THRESHOLD",
+                "LSAN_FIRST_PARTY_REGEX",
+                "LSAN_LEAK_COUNT",
+            };
+            const auto line = std::string(*it);
+            const auto equal = line.find('=');
+            if (const auto var = std::string(*it, equal == std::string::npos ? line.size() : equal);
+                strncmp(*it, "LSAN_", 5) == 0 && std::ranges::find(VARS, var) == std::end(VARS)) {
+                if (first) {
+                    first = false;
+                    out << std::endl << get<Style::BOLD, Style::AMBER> << "Unknown environment variables ignored:" << std::endl;
+                }
+                out << hinter::hintBegin << "\"" << var << "\"" << std::endl;
+                }
+        }
+        if (!first) {
+            out << clear<Style::BOLD, Style::AMBER>;
+        }
+        return out;
     }
-    return out << std::endl;
+
+    /**
+     * Prints the content of the given allocation record.
+     *
+     * @param out the output stream to print onto
+     * @param info the allocation record
+     */
+    constexpr inline void printRecord(std::ostream& out, const MallocInfo& info) {
+        const auto* ptr = static_cast<void**>(info.getPointer());
+        for (std::size_t i = 0; i < info.getSize() / 8; ++i) {
+            out << ptr[i] << ", ";
+        }
+        out << std::endl << info.getPointer() << " ";
+    }
+
+    /**
+     * @brief Prints the given allocation records.
+     *
+     * Only those records matching the given leak type are printed. No record is
+     * printed more than once.
+     *
+     * @param records      the records to be printed
+     * @param out          the output stream to print onto
+     * @param allowed      which leak type to be printed
+     * @param printContent whether to print the content of the represented memory
+     * @return whether at least one record was printed
+     */
+    constexpr inline auto printRecords(const std::deque<MallocInfo::Ref>& records, std::ostream& out,
+                                    const LeakType allowed, const bool printContent = false) -> bool {
+        auto toReturn = false;
+        for (const auto& leak : records) {
+            if (auto& record = leak.get(); !record.printedInRoot && !record.suppressed && record.leakType == allowed) {
+                if (printContent) [[unlikely]] {
+                    printRecord(out, record);
+                }
+                out << record << std::endl;
+                record.printedInRoot = true;
+                toReturn = true;
+            }
+        }
+        return toReturn;
+    }
+
+    constexpr inline auto operator<<(std::ostream& out, const LeakKindStats& stats) -> std::ostream& {
+        using namespace formatter;
+
+        // TODO: Maybe split between direct and indirect?
+        out << format<Style::BOLD>("Summary:") << std::endl
+            << "Total: " << stats.getTotal() << " leak" << (stats.getTotal() == 1 ? "" : "s")
+                         << " (" << bytesToString(stats.getTotalBytes()) << ")" << std::endl
+            << "       " << get<Style::BOLD> << stats.getTotalLost() << " leak" << (stats.getTotalLost() == 1 ? "" : "s")
+                         << " (" << bytesToString(stats.getLostBytes()) << ") lost" << clear<Style::BOLD> << std::endl
+            << "       " << stats.getTotalReachable() << " leak" << (stats.getTotalReachable() == 1 ? "" : "s")
+                         << " (" << bytesToString(stats.getReachableBytes()) << ") reachable";
+        if (!behaviour::getBehaviour().showReachables()) {
+            out << format<Style::ITALIC>(" (not shown)");
+        }
+        return out << std::endl;
+    }
 }
 
 auto operator<<(std::ostream& stream, LSan& self) -> std::ostream& {
