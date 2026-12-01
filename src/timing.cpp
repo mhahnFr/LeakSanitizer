@@ -41,22 +41,22 @@ namespace {
 }
 
 void addSystemTime(const std::chrono::nanoseconds duration, const AllocType type) {
-    std::lock_guard lock { getInstance().mutex };
+    const std::scoped_lock lock { getInstance().mutex };
     getTimingMap()[type].system.push_back(duration);
 }
 
 void addLockingTime(const std::chrono::nanoseconds duration, const AllocType type) {
-    std::lock_guard lock { getInstance().mutex };
+    const std::scoped_lock lock { getInstance().mutex };
     getTimingMap()[type].locking.push_back(duration);
 }
 
 void addTrackingTime(const std::chrono::nanoseconds duration, const AllocType type) {
-    std::lock_guard lock { getInstance().mutex };
+    const std::scoped_lock lock { getInstance().mutex };
     getTimingMap()[type].tracking.push_back(duration);
 }
 
 void addTotalTime(const std::chrono::nanoseconds duration, const AllocType type) {
-    std::lock_guard lock { getInstance().mutex };
+    const std::scoped_lock lock { getInstance().mutex };
     getTimingMap()[type].total.push_back(duration);
 }
 
@@ -141,7 +141,7 @@ namespace {
 auto printTimings(std::ostream& out) -> std::ostream& {
     using formatter::Style;
 
-    std::lock_guard lock { getInstance().mutex };
+    const std::scoped_lock lock { getInstance().mutex };
 
     out << formatter::format<Style::BOLD>("Malloc timings")  << std::endl << getTimingMap()[AllocType::malloc]  << std::endl
         << formatter::format<Style::BOLD>("Calloc timings")  << std::endl << getTimingMap()[AllocType::calloc]  << std::endl
