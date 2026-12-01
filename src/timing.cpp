@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2024 - 2025  mhahnFr
+ * Copyright (C) 2024 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -25,8 +25,8 @@
 
 #include <tuple>
 
-#include "formatter.hpp"
 #include "lsanMisc.hpp"
+#include "formatter/formatter.hpp"
 
 namespace lsan::timing {
 /**
