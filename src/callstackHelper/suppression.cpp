@@ -29,6 +29,7 @@
 #include "../suppression/firstPartyLibrary.hpp"
 
 namespace lsan::callstackHelper {
+namespace {
 /**
  * Returns whether the given range or regex matches the given callstack frame.
  *
@@ -52,6 +53,7 @@ static inline auto match(const suppression::Suppression::RangeOrRegexType& supp,
             || (std::regex_match("LSAN_SYSTEM_LIBRARIES", regex) && suppression::isFirstParty(binaryFile, !callstack_autoClearCaches))
             || std::regex_match(binaryFile, regex);
     });
+}
 }
 
 auto isSuppressed(const suppression::Suppression& suppression, lcs::callstack& callstack) -> bool {
