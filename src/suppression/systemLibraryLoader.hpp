@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2025  mhahnFr
+ * Copyright (C) 2025 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef systemLibraryLoader_hpp
-#define systemLibraryLoader_hpp
+#ifndef suppression_systemLibraryLoader_hpp
+#define suppression_systemLibraryLoader_hpp
 
 #include <regex>
 #include <vector>
@@ -41,4 +41,4 @@ auto getSystemLibraries() -> const std::vector<std::regex>&;
 auto loadSystemLibraries() -> std::vector<std::regex>;
 }
 
-#endif /* systemLibraryLoader_hpp */
+#endif /* suppression_systemLibraryLoader_hpp */
