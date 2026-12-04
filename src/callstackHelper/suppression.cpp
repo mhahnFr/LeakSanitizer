@@ -64,7 +64,7 @@ auto isSuppressed(const suppression::Suppression& suppression, lcs::callstack& c
             return false;
         }
     }
-    for (std::size_t i = 0; i + suppression.topCallstack.size() <= callstack->backtraceSize; ++i) {
+    for (auto i = 0ZU; i + suppression.topCallstack.size() <= callstack->backtraceSize; ++i) {
         auto matched { false };
 
         for (std::size_t j = 0, k = i; j < suppression.topCallstack.size() && k < callstack->backtraceSize; ) {
@@ -86,16 +86,15 @@ auto isSuppressed(const suppression::Suppression& suppression, lcs::callstack& c
                     continue;
                 }
                 return false;
-            } else {
-                if (hereMatch) {
-                    matched = true;
-                } else {
-                    matched = false;
-                    break;
-                }
-                ++j;
-                ++k;
             }
+            if (hereMatch) {
+                matched = true;
+            } else {
+                matched = false;
+                break;
+            }
+            ++j;
+            ++k;
         }
         if (matched) {
             return true;
