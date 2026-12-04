@@ -35,7 +35,7 @@ namespace {
  * @param content the vector to store the deducted regexes in
  * @param object the JSON value to deduct the regexes from
  */
-static inline void loadSystemLibraryFile(std::vector<std::regex>& content, const simple_json::Value& object) {
+constexpr inline void loadSystemLibraryFile(std::vector<std::regex>& content, const simple_json::Value& object) {
     using namespace simple_json;
     if (!object.is(ValueType::Array)) [[unlikely]] {
         throw std::runtime_error("System libraries should be defined as a top level string array");
