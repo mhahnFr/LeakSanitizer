@@ -72,7 +72,7 @@ private:
      *
      * @return whether the stats should be active
      */
-    [[nodiscard]] auto statsActiveInternal() const -> bool {
+    [[nodiscard]] constexpr inline auto statsActiveInternal() const -> bool {
         return _statsActive ? *_statsActive : false;
     }
 
@@ -82,7 +82,7 @@ public:
      *
      * @return whether to activate the statistical bookkeeping.
      */
-    [[nodiscard]] auto statsActive() const -> bool {
+    [[nodiscard]] constexpr inline auto statsActive() const -> bool {
         return statsActiveInternal() || _autoStats;
     }
 
@@ -91,7 +91,7 @@ public:
      *
      * @return the optional time interval
      */
-    [[nodiscard]] constexpr auto autoStats() const {
+    [[nodiscard]] constexpr inline auto autoStats() const {
         return _autoStats;
     }
 
@@ -106,7 +106,7 @@ public:
  * @param files the string with the file names
  * @return the deducted file names
  */
-static inline auto getFiles(const char* files) -> std::vector<std::filesystem::path> {
+static inline constexpr auto getFiles(const char* files) -> std::vector<std::filesystem::path> {
     auto toReturn = std::vector<std::filesystem::path>();
     if (files != nullptr) [[likely]] {
         auto stream = std::istringstream(files);
