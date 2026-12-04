@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2025  mhahnFr
+ * Copyright (C) 2025 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef getBehaviour_hpp
-#define getBehaviour_hpp
+#ifndef behaviour_getBehaviour_hpp
+#define behaviour_getBehaviour_hpp
 
 #include "Behaviour.hpp"
 
@@ -33,4 +33,4 @@ namespace lsan::behaviour {
 auto getBehaviour() -> const Behaviour&;
 }
 
-#endif /* getBehaviour_hpp */
+#endif /* behaviour_getBehaviour_hpp */
