@@ -28,6 +28,7 @@
 #include "../formatter/formatter.hpp"
 
 namespace lsan::suppression {
+namespace {
 /**
  * Loads the regexes found in the given JSON value into the given vector.
  *
@@ -46,6 +47,7 @@ static inline void loadSystemLibraryFile(std::vector<std::regex>& content, const
 
         content.emplace_back(value.as<ValueType::String>());
     }
+}
 }
 
 auto loadSystemLibraries() -> std::vector<std::regex> {
