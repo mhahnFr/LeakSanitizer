@@ -29,7 +29,7 @@
 #include "../lsanMisc.hpp"
 #include "../behaviour/getBehaviour.hpp"
 
-namespace lsan {
+namespace lsan::statistics {
 namespace {
 /**
  * Cares about the automatic statistics printing.
