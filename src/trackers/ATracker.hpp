@@ -41,7 +41,7 @@ protected:
         typename Key,
         typename T,
         typename Compare = std::less<Key>,
-        typename Allocator = PoolAllocator<std::pair<const Key, T>>
+        typename Allocator = allocators::PoolAllocator<std::pair<const Key, T>>
     > using PoolMap = std::map<Key, T, Compare, Allocator>;
     /** The registered allocations.                                   */
     PoolMap<const void* const, MallocInfo> infos;

@@ -32,7 +32,7 @@
 #include "ObjectPool.hpp"
 #include "RealAllocator.hpp"
 
-namespace lsan {
+namespace lsan::allocators {
 /**
  * Returns whether @c PoolAllocator instances should bypass equality comparisons
  * by always returning @c true .
