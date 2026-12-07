@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef PoolAllocator_hpp
-#define PoolAllocator_hpp
+#ifndef allocators_PoolAllocator_hpp
+#define allocators_PoolAllocator_hpp
 
 #include <algorithm>
 #include <limits>
@@ -184,4 +184,4 @@ private:
 };
 }
 
-#endif /* PoolAllocator_hpp */
+#endif /* allocators_PoolAllocator_hpp */
