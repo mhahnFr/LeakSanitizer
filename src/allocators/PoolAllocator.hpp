@@ -61,18 +61,18 @@ struct PoolAllocator {
     /** The type used to store object pools.                                             */
     using Pools = std::vector<ObjectPool>;
 
-    PoolAllocator(): pools(std::allocate_shared<Pools>(RealAllocator<Pools>())) {}
+    constexpr inline PoolAllocator(): pools(std::allocate_shared<Pools>(RealAllocator<Pools>())) {}
 
     template<typename U>
-    explicit constexpr PoolAllocator(const PoolAllocator<U>& other) noexcept: pools(other.getPools()) {}
+    explicit constexpr inline PoolAllocator(const PoolAllocator<U>& other) noexcept: pools(other.getPools()) {}
 
-    constexpr PoolAllocator(PoolAllocator&& other) noexcept: pools(std::move(other.pools)) {}
+    constexpr inline PoolAllocator(PoolAllocator&& other) noexcept: pools(std::move(other.pools)) {}
 
     template<typename U>
-    explicit constexpr PoolAllocator(PoolAllocator<U>&& other) noexcept: pools(other.getPools()) {}
+    explicit constexpr inline PoolAllocator(PoolAllocator<U>&& other) noexcept: pools(other.getPools()) {}
 
-    constexpr auto operator=(const PoolAllocator& other) noexcept -> PoolAllocator& = default;
-    constexpr auto operator=(PoolAllocator&& other) noexcept -> PoolAllocator& = default;
+    constexpr inline auto operator=(const PoolAllocator& other) noexcept -> PoolAllocator& = default;
+    constexpr inline auto operator=(PoolAllocator&& other) noexcept -> PoolAllocator& = default;
 
     /**
      * @brief Allocates the given amount of objects.
@@ -83,7 +83,7 @@ struct PoolAllocator {
      * @return the allocated block of memory
      * @throws std::bad_alloc if too many objects are requested or if unable to allocate
      */
-    [[ nodiscard ]] constexpr auto allocate(const std::size_t count) -> T* {
+    [[nodiscard]] constexpr inline auto allocate(const std::size_t count) -> T* {
         if (count > std::numeric_limits<std::size_t>::max() / sizeof(T)) [[unlikely]] {
             throw std::bad_array_new_length();
         }
@@ -108,7 +108,7 @@ struct PoolAllocator {
      * @param pointer the block of memory to be deallocated
      * @param count the amount of objects to be deallocated
      */
-    constexpr void deallocate(T* pointer, const std::size_t count) noexcept {
+    constexpr inline void deallocate(T* pointer, const std::size_t count) noexcept {
         if (count > 1) {
             std::free(pointer);
         } else {
@@ -117,12 +117,12 @@ struct PoolAllocator {
     }
 
     template<typename U>
-    constexpr auto operator==(const PoolAllocator<U>& other) const noexcept -> bool {
+    constexpr inline auto operator==(const PoolAllocator<U>& other) const noexcept -> bool {
         return isAlwaysEqual() || pools == other.getPools() || *pools == *other.pools;
     }
 
     template<typename U>
-    constexpr auto operator!=(const PoolAllocator<U>& other) const noexcept -> bool {
+    constexpr inline auto operator!=(const PoolAllocator<U>& other) const noexcept -> bool {
         return !(*this == other);
     }
 
@@ -131,7 +131,7 @@ struct PoolAllocator {
      *
      * @return the registered object pools
      */
-    [[nodiscard]] inline auto getPools() const -> std::shared_ptr<Pools> {
+    [[nodiscard]] constexpr inline auto getPools() const -> std::shared_ptr<Pools> {
         return pools;
     }
 
@@ -142,7 +142,7 @@ struct PoolAllocator {
      *
      * @param other the other allocator to merge with
      */
-    void merge(PoolAllocator&& other) {
+    constexpr inline void merge(PoolAllocator&& other) {
         for (auto& pool : *other.pools) {
             const auto& it = std::find_if(pools->begin(), pools->end(), [&pool](const auto& element) {
                 return element.getObjectSize() == pool.getObjectSize();
@@ -168,7 +168,7 @@ private:
      * @return an appropriate object pool
      * @throws std::runtime_error if no appropriate object pool was found and no pool should be created
      */
-    constexpr auto findPool(const bool create = true) -> ObjectPool& {
+    constexpr inline auto findPool(const bool create = true) -> ObjectPool& {
         constexpr std::size_t size = sizeof(T);
 
         const auto& it = std::find_if(pools->begin(), pools->end(), [&size](const auto& element) {
