@@ -42,7 +42,7 @@ struct RealAllocator {
     RealAllocator() = default;
 
     template<typename U>
-    explicit constexpr inline RealAllocator(const RealAllocator<U>&) noexcept {}
+    explicit constexpr inline RealAllocator(const RealAllocator<U>& /*unused*/) noexcept {}
 
     /**
      * Allocates and returns a block of memory fitting for the given amount of objects.
@@ -51,12 +51,12 @@ struct RealAllocator {
      * @return the allocated block
      * @throws std::bad_alloc if too many objects are requested or when the allocator failed to allocate
      */
-    [[ nodiscard ]] static constexpr inline auto allocate(const std::size_t n) -> T* {
+    [[nodiscard]] static constexpr inline auto allocate(const std::size_t n) -> T* {
         if (n > std::numeric_limits<std::size_t>::max() / sizeof(T)) [[unlikely]] {
             throw std::bad_array_new_length();
         }
 
-        auto toReturn = real::malloc(n * sizeof(T));
+        auto* toReturn = real::malloc(n * sizeof(T));
         if (toReturn == nullptr) [[unlikely]] {
             throw std::bad_alloc();
         }
@@ -70,17 +70,17 @@ struct RealAllocator {
      *
      * @param p the pointer to be deallocated
      */
-    static constexpr inline void deallocate(T* p, std::size_t) noexcept {
+    static constexpr inline void deallocate(T* p, std::size_t /*unused*/) noexcept {
         real::free(p);
     }
 
     template<typename U>
-    constexpr inline auto operator==(const RealAllocator<U>&) const noexcept -> bool {
+    constexpr inline auto operator==(const RealAllocator<U>& /*unused*/) const noexcept -> bool {
         return true;
     }
 
     template<typename U>
-    constexpr inline auto operator!=(const RealAllocator<U>&) const noexcept -> bool {
+    constexpr inline auto operator!=(const RealAllocator<U>& /*unused*/) const noexcept -> bool {
         return false;
     }
 };
