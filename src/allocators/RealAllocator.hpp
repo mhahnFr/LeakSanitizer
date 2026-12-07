@@ -39,7 +39,7 @@ struct RealAllocator {
     /** Indicates allocators of this type are always equal. */
     using is_always_equal = std::true_type;
 
-    RealAllocator() = default;
+    constexpr inline RealAllocator() = default;
 
     template<typename U>
     explicit constexpr inline RealAllocator(const RealAllocator<U>& /*unused*/) noexcept {}
