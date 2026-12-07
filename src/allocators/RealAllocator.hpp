@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef RealAllocator_hpp
-#define RealAllocator_hpp
+#ifndef allocators_RealAllocator_hpp
+#define allocators_RealAllocator_hpp
 
 #include <limits>
 
@@ -86,4 +86,4 @@ struct RealAllocator {
 };
 }
 
-#endif /* RealAllocator_hpp */
+#endif /* allocators_RealAllocator_hpp */
