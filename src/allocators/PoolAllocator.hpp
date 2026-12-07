@@ -89,13 +89,13 @@ struct PoolAllocator {
         }
 
         if (count > 1) {
-            auto toReturn = std::malloc(count * sizeof(T));
+            auto* toReturn = std::malloc(count * sizeof(T));
             if (toReturn == nullptr) [[unlikely]] {
                 throw std::bad_alloc();
             }
             return static_cast<T*>(toReturn);
         }
-        auto toReturn = static_cast<T*>(findPool().allocate());
+        auto* toReturn = static_cast<T*>(findPool().allocate());
         if (toReturn == nullptr) [[unlikely]] {
             throw std::bad_alloc();
         }
@@ -171,12 +171,13 @@ private:
     constexpr inline auto findPool(const bool create = true) -> ObjectPool& {
         constexpr std::size_t size = sizeof(T);
 
-        const auto& it = std::find_if(pools->begin(), pools->end(), [&size](const auto& element) {
+        const auto& it = std::find_if(pools->begin(), pools->end(), [](const auto& element) {
             return element.getObjectSize() == size;
         });
         if (it != pools->end()) {
             return *it;
-        } else if (create) {
+        }
+        if (create) {
             return *pools->insert(pools->end(), ObjectPool(size, 500));
         }
         [[unlikely]] throw std::runtime_error("Object pool not found! Size = " + std::to_string(size) + ", create = false");
