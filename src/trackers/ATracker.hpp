@@ -54,10 +54,10 @@ protected:
      *
      * @param info the allocation record
      */
-    virtual inline void maybeAddToStats([[ maybe_unused ]] const MallocInfo& info) {}
+    virtual constexpr inline void maybeAddToStats([[maybe_unused]] const MallocInfo& info) {}
 
 public:
-    virtual ~ATracker() = default;
+    virtual constexpr inline ~ATracker() = default;
 
     /** Indicates whether allocations should be ignored.                 */
     bool ignoreMalloc = false;
@@ -71,7 +71,7 @@ public:
      *
      * @param info the allocation record to be registered
      */
-    inline void addMalloc(MallocInfo&& info) {
+    constexpr inline void addMalloc(MallocInfo&& info) {
         const std::scoped_lock lock { infoMutex };
         
         maybeAddToStats(info);
@@ -90,7 +90,7 @@ public:
      * @return the result of the given function
      */
     template<typename F, typename... Args>
-    inline auto withIgnorationResult(const bool ignore, F&& func, Args&&... args) -> std::invoke_result_t<F, Args...> {
+    constexpr inline auto withIgnorationResult(const bool ignore, F&& func, Args&&... args) -> std::invoke_result_t<F, Args...> {
         static_assert(std::is_invocable_v<F, Args...>,
                       "Given function must be callable with the given arguments");
         static_assert(!std::is_same_v<std::remove_cv_t<std::invoke_result_t<F, Args...>>, void>,
@@ -114,7 +114,7 @@ public:
      * @param args the arguments to be forwarded
      */
     template<typename F, typename... Args>
-    inline void withIgnoration(const bool ignore, F&& func, Args&&... args) {
+    constexpr inline void withIgnoration(const bool ignore, F&& func, Args&&... args) {
         static_assert(std::is_invocable_v<F, Args...>,
                       "Given function must be callable with the given arguments");
 
