@@ -31,6 +31,9 @@
 
 namespace lsan::statistics {
 namespace {
+using namespace std::chrono;
+using namespace std::chrono_literals;
+
 /**
  * Cares about the automatic statistics printing.
  */
@@ -38,7 +41,7 @@ class AutoStats {
     /** Whether the printing thread is allowed to run.             */
     bool run = true;
     /** The interval between the prints.                           */
-    std::chrono::nanoseconds interval = std::chrono::nanoseconds(0);
+    nanoseconds interval = 0ns;
     /** The printing thread.                                       */
     std::thread statsThread;
     /** The mutex to synchronize with the printing thread.         */
@@ -49,8 +52,8 @@ class AutoStats {
     /**
      * The loop of the printing thread.
      */
-    inline void printer() {
-        std::chrono::nanoseconds sleepTime { 0 };
+    constexpr inline void printer() {
+        auto sleepTime = 0ns;
         while (true) {
             {
                 std::unique_lock lock { mutex };
@@ -61,11 +64,11 @@ class AutoStats {
                     return;
                 }
             }
-            const auto& begin = std::chrono::system_clock::now();
+            const auto begin = system_clock::now();
             lsan_printStats();
             lsan_printFStats();
-            const auto& elapsed = std::chrono::system_clock::now() - begin;
-            sleepTime = elapsed < interval ? interval - elapsed : std::chrono::nanoseconds { 0 };
+            const auto elapsed = system_clock::now() - begin;
+            sleepTime = elapsed < interval ? interval - elapsed : 0ns;
         }
     }
 
@@ -73,7 +76,6 @@ public:
     inline AutoStats() {
         if (!shouldActivate()) [[unlikely]] return;
 
-        using namespace std::chrono_literals;
 
         if (const auto duration = behaviour::getBehaviour().autoStats()) {
             interval = *duration;
