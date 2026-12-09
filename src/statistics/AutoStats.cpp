@@ -73,9 +73,10 @@ class AutoStats {
     }
 
 public:
-    inline AutoStats() {
-        if (!shouldActivate()) [[unlikely]] return;
-
+    constexpr inline AutoStats() {
+        if (!shouldActivate()) [[unlikely]] {
+            return;
+        }
 
         if (const auto duration = behaviour::getBehaviour().autoStats()) {
             interval = *duration;
@@ -83,9 +84,9 @@ public:
         }
     }
 
-    inline ~AutoStats() {
+    constexpr inline ~AutoStats() {
         {
-            std::lock_guard lock { mutex };
+            const std::scoped_lock lock { mutex };
             run = false;
         }
         cv.notify_all();
@@ -96,6 +97,6 @@ public:
 };
 
 /** The hidden global variable of the auto stats printer. */
-AutoStats autoStats __attribute((used));
+const AutoStats autoStats __attribute((used));
 }
 }
