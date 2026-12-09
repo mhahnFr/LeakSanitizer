@@ -30,6 +30,7 @@
 #include "../signals/signals.hpp"
 
 namespace lsan {
+namespace {
 /**
  * Prints the given message, the allocation information found in the
  * optionally provided allocation record and the given callstack.
@@ -40,9 +41,9 @@ namespace lsan {
  * @tparam Warning whether to use warning formatting
  */
 template<bool Warning>
-constexpr static inline void printer(const std::string&                     message,
-                                     const std::optional<MallocInfo::CRef>& info,
-                                     lcs::callstack&                        callstack) {
+constexpr inline void printer(const std::string&                     message,
+                              const std::optional<MallocInfo::CRef>& info,
+                              lcs::callstack&                        callstack) {
     using namespace formatter;
     using namespace std::string_literals;
 
@@ -81,16 +82,17 @@ constexpr static inline void printer(const std::string&                     mess
  * @tparam F the function's type - it will get a lcs::callstack as the only argument
  */
 template<typename F>
-static inline void withCallstack(const F & function) {
+constexpr inline void withCallstack(const F& function) {
     auto callstack = lcs::callstack();
     if (const auto& suppressions = getSuppressions();
         !callstackHelper::isSuppressed(suppressions.cbegin(), suppressions.cend(), callstack)) [[likely]] {
         function(callstack);
     }
 }
+}
 
-void warn(const std::string & message) {
-    withCallstack([&] (auto & callstack) {
+void warn(const std::string& message) {
+    withCallstack([&] (auto& callstack) {
         crashWarner::printer<true>(message, callstack);
     });
 }
@@ -102,8 +104,8 @@ void warn(const std::string& message,
     });
 }
 
-void crash(const std::string & message) {
-    withCallstack([&] (auto & callstack) {
+void crash(const std::string& message) {
+    withCallstack([&] (auto& callstack) {
         crashWarner::printer<false>(message, callstack);
         abort();
     });
