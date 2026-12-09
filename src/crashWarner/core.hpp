@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2025  mhahnFr
+ * Copyright (C) 2025 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef core_hpp
-#define core_hpp
+#ifndef crashWarner_core_hpp
+#define crashWarner_core_hpp
 
 #include <callstack.h>
 #include <iostream>
@@ -81,4 +81,4 @@ constexpr static inline void printer(const std::string & message, lcs::callstack
 }
 }
 
-#endif /* core_hpp */
+#endif /* crashWarner_core_hpp */
