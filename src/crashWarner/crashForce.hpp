@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2025  mhahnFr
+ * Copyright (C) 2025 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef crashForce_hpp
-#define crashForce_hpp
+#ifndef crashWarner_crashForce_hpp
+#define crashWarner_crashForce_hpp
 
 #include <optional>
 #include <string>
@@ -35,7 +35,7 @@ namespace lsan::crashWarner {
  *
  * @param message the message to be printed
  */
-[[ noreturn ]] void crashForce(const std::string& message);
+[[noreturn]] void crashForce(const std::string& message);
 
 /**
  * @brief Terminates the linked program and prints the given message, the
@@ -47,9 +47,9 @@ namespace lsan::crashWarner {
  * @param reason the optional reason
  * @param callstack the callstack
  */
-[[ noreturn ]] void crashForce(const std::string&                message,
-                               const std::optional<std::string>& reason,
-                                     lcs::callstack&&            callstack);
+[[noreturn]] void crashForce(const std::string&                message,
+                             const std::optional<std::string>& reason,
+                                   lcs::callstack&&            callstack);
 }
 
-#endif /* crashForce_hpp */
+#endif /* crashWarner_crashForce_hpp */
