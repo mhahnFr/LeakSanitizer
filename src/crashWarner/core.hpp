@@ -42,8 +42,8 @@ namespace lsan::crashWarner {
  * @tparam SizeHint whether to print the size hint if Warning is false
  */
 template<bool Warning, bool SizeHint = true>
-static inline void printer(const std::string& message, lcs::callstack& callstack,
-                           const std::optional<std::string>& reason = std::nullopt) {
+static inline constexpr void printer(const std::string& message, lcs::callstack& callstack,
+                                     const std::optional<std::string>& reason = std::nullopt) {
     using namespace formatter;
 
     constexpr auto colour = Warning ? Style::MAGENTA : Style::RED;
@@ -76,7 +76,7 @@ static inline void printer(const std::string& message, lcs::callstack& callstack
  * @tparam Warning whether to use warning formatting
  */
 template<bool Warning>
-constexpr static inline void printer(const std::string & message, lcs::callstack && callstack) {
+constexpr static inline void printer(const std::string& message, lcs::callstack&& callstack) {
     printer<Warning>(message, callstack);
 }
 }
