@@ -73,7 +73,9 @@ auto getVersion() -> std::string {
 }
 
 auto convertCFString(const CFStringRef str) -> std::optional<std::string> {
-    if (str == nil) [[unlikely]] return std::nullopt;
+    if (str == nil) [[unlikely]] {
+        return std::nullopt;
+    }
 
     auto& tracker = getTracker();
     const auto cStr = tracker.withIgnorationResult(IGNORE_OBJC, [str] {
