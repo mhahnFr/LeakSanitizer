@@ -82,24 +82,21 @@ public:
     /**
      * Calls the given function while ignoring allocations caused by that function.
      *
-     * @tparam F function signature of the function to be called
      * @tparam Args argument types passed to the given function
      * @param ignore whether to ignore allocations while calling the given function
      * @param func the function to be called
      * @param args the arguments to be forwarded
      * @return the result of the given function
      */
-    template<typename F, typename... Args>
-    constexpr inline auto withIgnorationResult(const bool ignore, F&& func, Args&&... args) -> std::invoke_result_t<F, Args...> {
-        static_assert(std::is_invocable_v<F, Args...>,
-                      "Given function must be callable with the given arguments");
+    template<typename... Args>
+    constexpr inline auto withIgnorationResult(const bool ignore, std::invocable<Args...> auto&& func, Args&&... args) -> std::invoke_result_t<decltype(func), Args...> {
         static_assert(!std::is_same_v<std::remove_cv_t<std::invoke_result_t<F, Args...>>, void>,
                       "Given function must not return void");
 
         const std::scoped_lock lock { mutex };
         const auto ignored = ignoreMalloc;
         ignoreMalloc = ignore;
-        const auto& toReturn = std::invoke(std::forward<F&&>(func), std::forward<Args&&>(args)...);
+        const auto& toReturn = std::invoke(std::forward<decltype(func)&&>(func), std::forward<Args&&>(args)...);
         ignoreMalloc = ignored;
         return toReturn;
     }
@@ -107,21 +104,17 @@ public:
     /**
      * Calls the given function while ignoring allocations caused by that function.
      *
-     * @tparam F function signature of the function to be called
      * @tparam Args argument types passed to the given function
      * @param ignore whether to ignore allocations while calling the given function
      * @param func the function to be called
      * @param args the arguments to be forwarded
      */
-    template<typename F, typename... Args>
-    constexpr inline void withIgnoration(const bool ignore, F&& func, Args&&... args) {
-        static_assert(std::is_invocable_v<F, Args...>,
-                      "Given function must be callable with the given arguments");
-
+    template<typename... Args>
+    constexpr inline void withIgnoration(const bool ignore, std::invocable<Args...> auto&& func, Args&&... args) {
         const std::scoped_lock lock { mutex };
         const auto ignored = ignoreMalloc;
         ignoreMalloc = ignore;
-        std::invoke(std::forward<F&&>(func), std::forward<Args&&>(args)...);
+        std::invoke(std::forward<decltype(func)&&>(func), std::forward<Args&&>(args)...);
         ignoreMalloc = ignored;
     }
 
