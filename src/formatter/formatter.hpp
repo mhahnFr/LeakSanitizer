@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef formatter_hpp
-#define formatter_hpp
+#ifndef formatter_formatter_hpp
+#define formatter_formatter_hpp
 
 #include <string>
 
@@ -242,4 +242,4 @@ constexpr inline auto formatString(const std::string & str) -> std::string {
 }
 }
 
-#endif /* formatter_hpp */
+#endif /* formatter_formatter_hpp */
