@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2023 - 2025  mhahnFr
+ * Copyright (C) 2023 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef exceptionHandler_hpp
-#define exceptionHandler_hpp
+#ifndef crashWarner_exceptionHandler_hpp
+#define crashWarner_exceptionHandler_hpp
 
 #include "../utils/definitions.hpp"
 
@@ -38,14 +38,14 @@ namespace lsan {
  *
  * Terminates the linked application.
  */
-[[ noreturn ]] void exceptionHandler() noexcept;
+[[noreturn]] void exceptionHandler() noexcept;
 
 /**
  * @brief Handles the terminating exception created by @c mh_tryCatch .
  *
  * Terminates the linked application.
  */
-[[ noreturn ]] void mhExceptionHandler() noexcept;
+[[noreturn]] void mhExceptionHandler() noexcept;
 
 #ifdef LSAN_OS_MACOS
 /**
@@ -55,8 +55,8 @@ namespace lsan {
  *
  * @param exception the thrown exception object
  */
-[[ noreturn ]] void objcExceptionHandler(id exception) noexcept;
+[[noreturn]] void objcExceptionHandler(id exception) noexcept;
 #endif
 }
 
-#endif /* exceptionHandler_hpp */
+#endif /* crashWarner_exceptionHandler_hpp */
