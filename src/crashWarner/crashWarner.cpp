@@ -79,14 +79,15 @@ constexpr inline void printer(const std::string&                     message,
  * if the generated callstack is user relevant.
  *
  * @param function the function to be executed
- * @tparam F the function's type - it will get a lcs::callstack as the only argument
+ * @param args the additional arguments to be passed to the given function
+ * @tparam Args the types of the additionally passed arguments
  */
-template<typename F>
-constexpr inline void withCallstack(const F& function) {
+template<typename... Args>
+constexpr inline void withCallstack(std::invocable<lcs::callstack&, Args...> auto&& function, Args&&... args) {
     auto callstack = lcs::callstack();
     if (const auto& suppressions = getSuppressions();
         !callstackHelper::isSuppressed(suppressions.cbegin(), suppressions.cend(), callstack)) [[likely]] {
-        function(callstack);
+        std::invoke(std::forward<decltype(function)>(function), callstack, std::forward<Args&&>(args)...);
     }
 }
 }
