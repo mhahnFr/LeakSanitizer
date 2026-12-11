@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2023 - 2025  mhahnFr
+ * Copyright (C) 2023 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef crash_hpp
-#define crash_hpp
+#ifndef crashWarner_crash_hpp
+#define crashWarner_crash_hpp
 
 #include <optional>
 #include <string>
@@ -35,7 +35,7 @@ namespace lsan {
  *
  * @param message the message to be printed
  */
-void crash(const std::string & message);
+void crash(const std::string& message);
 
 /**
  * @brief Terminates the linked program and prints the given message, the
@@ -50,4 +50,4 @@ void crash(const std::string& message,
            const std::optional<MallocInfo::CRef>& info);
 }
 
-#endif /* crash_hpp */
+#endif /* crashWarner_crash_hpp */
