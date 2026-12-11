@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2025  mhahnFr
+ * Copyright (C) 2025 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef firstPartyLibrary_hpp
-#define firstPartyLibrary_hpp
+#ifndef suppression_firstPartyLibrary_hpp
+#define suppression_firstPartyLibrary_hpp
 
 namespace lsan::suppression {
 /**
@@ -33,4 +33,4 @@ namespace lsan::suppression {
 auto isFirstParty(const char* binaryName, bool useCache) -> bool;
 }
 
-#endif /* firstPartyLibrary_hpp */
+#endif /* suppression_firstPartyLibrary_hpp */
