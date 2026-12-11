@@ -53,7 +53,7 @@ constexpr inline void printer(const std::string&                     message,
     if (info.has_value()) {
         constexpr auto colour = Warning ? Style::MAGENTA : Style::RED;
         const auto& record = info.value().get();
-        const auto& showThread = instance.getIsThreaded();
+        const auto showThread  = instance.getIsThreaded();
 
         std::cerr << format<Style::ITALIC, colour>("Previously allocated"s
                                                    + (showThread ? " by " + instance.getThreadDescription(record.getAllocationThread()) : "")
