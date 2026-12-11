@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2024 - 2025  mhahnFr
+ * Copyright (C) 2024 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef defaultSuppression_hpp
-#define defaultSuppression_hpp
+#ifndef suppression_defaultSuppression_hpp
+#define suppression_defaultSuppression_hpp
 
 #include <string>
 #include <vector>
@@ -48,4 +48,4 @@ auto getSystemLibraryFiles() -> std::vector<std::string>;
 auto getDefaultTLVSuppressions() -> std::vector<std::string>;
 }
 
-#endif /* defaultSuppression_hpp */
+#endif /* suppression_defaultSuppression_hpp */
