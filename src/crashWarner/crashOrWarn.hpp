@@ -34,8 +34,8 @@ namespace lsan {
  * @param args the arguments to forward
  * @tparam Args the type of the arguments to forward
  */
-template<typename ...Args>
-constexpr static inline void crashOrWarn(Args&& ...args) {
+template<typename... Args>
+constexpr static inline void crashOrWarn(Args&&... args) {
     if (behaviour::getBehaviour().invalidCrash()) [[likely]] {
         crash(std::forward<Args>(args)...);
     } else {
