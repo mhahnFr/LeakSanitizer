@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef crashOrWarn_hpp
-#define crashOrWarn_hpp
+#ifndef crashWarner_crashOrWarn_hpp
+#define crashWarner_crashOrWarn_hpp
 
 #include "crash.hpp"
 #include "warn.hpp"
@@ -44,4 +44,4 @@ constexpr static inline void crashOrWarn(Args&& ...args) {
 }
 }
 
-#endif /* crashOrWarn_hpp */
+#endif /* crashWarner_crashOrWarn_hpp */
