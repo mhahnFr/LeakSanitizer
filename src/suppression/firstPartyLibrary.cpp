@@ -32,7 +32,7 @@ namespace {
  * An enumeration containing the currently known classifications of a binary
  * file path.
  */
-enum class Classification {
+enum class Classification: std::uint8_t {
     /** Indicates the file path is first party.    */
     firstParty,
     /** Indicates the file path is user-defined.   */
