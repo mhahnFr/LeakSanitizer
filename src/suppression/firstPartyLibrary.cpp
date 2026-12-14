@@ -80,7 +80,7 @@ constexpr inline auto classify(const char* file) -> Classification {
  * @return the classification of the file name
  */
 constexpr inline auto classifyAndCache(const char* file) -> Classification {
-    const auto& toReturn = classify(file);
+    const auto toReturn = classify(file);
     cache.emplace(file, toReturn);
     return toReturn;
 }
