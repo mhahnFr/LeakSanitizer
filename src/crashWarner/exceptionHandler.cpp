@@ -59,8 +59,8 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
     if (result == nullptr || result == string) {
         return string;
     }
-    std::string toReturn = result;
-    std::free(const_cast<char *>(result));
+    auto toReturn = std::string { result };
+    std::free(const_cast<char*>(result));
     return toReturn;
 }
 
@@ -80,15 +80,12 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
  */
 [[noreturn]] constexpr inline void handleException(lcs::exception& exception) noexcept {
     exception.setPrintStacktrace(false);
-    
-    std::stringstream stream;
-    stream << "Uncaught exception of type " << exception.what();
-    
-    crashWarner::crashForce(stream.str());
+
+    crashForce(std::format("Uncaught exception of type {}", exception.what()));
 }
 }
 
-[[ noreturn ]] void exceptionHandler() noexcept {
+[[noreturn]] void exceptionHandler() noexcept {
     getTracker().ignoreMalloc = true;
 
     if (const auto exception = std::current_exception()) {
@@ -105,13 +102,13 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
     crashWarner::crashForce("Terminating without active exception");
 }
 
-[[ noreturn ]] void mhExceptionHandler() noexcept {
+[[noreturn]] void mhExceptionHandler() noexcept {
     getTracker().ignoreMalloc = true;
 
     if (LOAD_FUNC(void*(*)(), tryCatch_getException); tryCatch_getException != nullptr) {
-        if (const auto exception = tryCatch_getException(); exception != nullptr) [[likely]] {
-            const auto exceptionType = *reinterpret_cast<const char**>(uintptr_t(exception) - sizeof(char*));
-            crashWarner::crashForce("Uncaught exception of type " + std::string(exceptionType));
+        if (const auto* exception = tryCatch_getException(); exception != nullptr) [[likely]] {
+            const auto* exceptionType = *reinterpret_cast<const char**>(uintptr_t(exception) - sizeof(char*));
+            crashForce(std::format("Uncaught exception of type {}", exceptionType));
         }
     }
     crashWarner::crashForce("Terminating with unknown exception");
@@ -120,23 +117,23 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
 #ifdef LSAN_OS_MACOS
 [[noreturn]] void objcExceptionHandler(id exception) noexcept {
     auto stream = std::ostringstream();
-    const auto cls = object_getClass(exception);
+    auto* cls = object_getClass(exception);
     stream << "Uncaught exception of type " << class_getName(cls);
 
     std::optional<lcs::callstack> callstack;
     if (const auto nsExCls = objc_getClass("NSException"); _1(exception, isKindOfClass:, nsExCls) || cls == nsExCls) {
         if (const auto name = macos::bundle::convertCFString(CFStringRef(_1(exception, name)))) {
-            stream << ", name: \"" << *name << "\"";
+            stream << std::format(", name: \"{}\"", *name);
         }
         if (const auto reason = macos::bundle::convertCFString(CFStringRef(_1(exception, reason)))) {
-            stream << ", reason: \"" << *reason << "\"";
+            stream << std::format(", reason: \"{}\"", *reason);
         }
         if (const auto cs = CFArrayRef(_1(exception, callStackReturnAddresses)); cs != nil) {
             callstack = lcs::callstack(false);
             const auto size = CFArrayGetCount(cs);
             for (CFIndex i = 0; i < size; ++i) {
                 const auto value = CFNumberRef(CFArrayGetValueAtIndex(cs, i));
-                unsigned long number;
+                auto number = 0UL;
                 CFNumberGetValue(value, CFNumberGetType(value), &number);
                 (*callstack)->backtrace[i] = reinterpret_cast<void*>(number);
             }
