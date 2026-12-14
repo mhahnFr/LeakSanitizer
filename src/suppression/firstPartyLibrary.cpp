@@ -27,6 +27,7 @@
 #include "systemLibraryLoader.hpp"
 
 namespace lsan::suppression {
+namespace {
 /**
  * An enumeration containing the currently known classifications of a binary
  * file path.
@@ -39,7 +40,7 @@ enum class Classification {
 };
 
 /** Caches the classifications of the file paths. */
-static std::map<const char*, Classification> cache; // TODO: Use a pool map?
+std::map<const char*, Classification> cache; // TODO: Use a pool map?
 
 /**
  * Returns whether the given binary file name represents a first party
@@ -48,7 +49,7 @@ static std::map<const char*, Classification> cache; // TODO: Use a pool map?
  * @param file the binary file name to be checked
  * @return whether the given binary file name is first party
  */
-static inline auto isFirstPartyCore(const char* file) -> bool {
+constexpr inline auto isFirstPartyCore(const char* file) -> bool {
     if (file == nullptr) [[unlikely]] {
         return false;
     }
@@ -65,7 +66,7 @@ static inline auto isFirstPartyCore(const char* file) -> bool {
  * @param file the binary file name to be checked
  * @return the classification of the file name
  */
-static inline auto classify(const char* file) -> Classification {
+constexpr inline auto classify(const char* file) -> Classification {
     if (isFirstPartyCore(file)) {
         return Classification::firstParty;
     }
@@ -78,7 +79,7 @@ static inline auto classify(const char* file) -> Classification {
  * @param file the binary file name to be classified
  * @return the classification of the file name
  */
-static inline auto classifyAndCache(const char* file) -> Classification {
+constexpr inline auto classifyAndCache(const char* file) -> Classification {
     const auto& toReturn = classify(file);
     cache.emplace(file, toReturn);
     return toReturn;
@@ -92,11 +93,12 @@ static inline auto classifyAndCache(const char* file) -> Classification {
  * @param file the binary file name to be checked
  * @return whether the given binary file name is first party
  */
-static inline auto isFirstPartyCached(const char* file) -> bool {
+constexpr inline auto isFirstPartyCached(const char* file) -> bool {
     if (const auto& it = cache.find(file); it != cache.end()) {
         return it->second == Classification::firstParty;
     }
     return classifyAndCache(file) == Classification::firstParty;
+}
 }
 
 auto isFirstParty(const char* binaryName, const bool useCache) -> bool {
