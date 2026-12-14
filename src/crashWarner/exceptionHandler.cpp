@@ -46,15 +46,16 @@
 #include "../utils/utils.hpp"
 
 namespace lsan {
+namespace {
 /**
  * Demangles the given C string.
  *
  * @param string the string to be demangled
  * @return the possibly demangled string
  */
-static inline auto demangle(const char * string) noexcept -> std::string {
-    int status;
-    const char * result = abi::__cxa_demangle(string, nullptr, nullptr, &status);
+constexpr inline auto demangle(const char* string) noexcept -> std::string {
+    int status = 0;
+    const char* result = abi::__cxa_demangle(string, nullptr, nullptr, &status);
     if (result == nullptr || result == string) {
         return string;
     }
@@ -68,11 +69,8 @@ static inline auto demangle(const char * string) noexcept -> std::string {
  *
  * @param exception the exception to be handled
  */
-[[ noreturn ]] static inline void handleException(std::exception & exception) noexcept {
-    std::stringstream stream;
-    stream << "Uncaught exception of type " << demangle(typeid(exception).name()) << ": \"" << exception.what() << "\"";
-    
-    crashWarner::crashForce(stream.str());
+[[noreturn]] constexpr inline void handleException(const std::exception& exception) noexcept {
+    crashForce(std::format("Uncaught exception of type {}: \"{}\"", demangle(typeid(exception).name()), exception.what()));
 }
 
 /**
@@ -80,13 +78,14 @@ static inline auto demangle(const char * string) noexcept -> std::string {
  *
  * @param exception the exception to be handled
  */
-[[ noreturn ]] static inline void handleException(lcs::exception & exception) noexcept {
+[[noreturn]] constexpr inline void handleException(lcs::exception& exception) noexcept {
     exception.setPrintStacktrace(false);
     
     std::stringstream stream;
     stream << "Uncaught exception of type " << exception.what();
     
     crashWarner::crashForce(stream.str());
+}
 }
 
 [[ noreturn ]] void exceptionHandler() noexcept {
