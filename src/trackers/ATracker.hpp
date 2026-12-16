@@ -90,9 +90,6 @@ public:
      */
     template<typename... Args>
     constexpr inline auto withIgnorationResult(const bool ignore, std::invocable<Args...> auto&& func, Args&&... args) -> std::invoke_result_t<decltype(func), Args...> {
-        static_assert(!std::is_same_v<std::remove_cv_t<std::invoke_result_t<F, Args...>>, void>,
-                      "Given function must not return void");
-
         const std::scoped_lock lock { mutex };
         const auto ignored = ignoreMalloc;
         ignoreMalloc = ignore;
