@@ -46,10 +46,10 @@ static inline constexpr void printer(const std::string& message, lcs::callstack&
                                      const std::optional<std::string>& reason = std::nullopt) {
     using namespace formatter;
 
-    constexpr auto colour = Warning ? Style::MAGENTA : Style::RED;
+    constexpr auto Colour = Warning ? Style::MAGENTA : Style::RED;
 
     std::cerr << clearAll() << std::endl
-              << format<Style::BOLD, colour>((Warning ? "Warning: " : "") + message + "!") << std::endl;
+              << format<Style::BOLD, Colour>("{}{}!", Warning ? "Warning: " : "", message) << std::endl;
     if (reason.has_value()) {
         std::cerr << *reason << "." << std::endl;
     }

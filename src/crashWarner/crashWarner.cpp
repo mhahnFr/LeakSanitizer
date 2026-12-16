@@ -45,25 +45,24 @@ constexpr inline void printer(const std::string&                     message,
                               const std::optional<MallocInfo::CRef>& info,
                               lcs::callstack&                        callstack) {
     using namespace formatter;
-    using namespace std::string_literals;
 
     crashWarner::printer<Warning, false>(message, callstack);
 
     auto& instance = getInstance();
     if (info.has_value()) {
-        constexpr auto colour = Warning ? Style::MAGENTA : Style::RED;
+        constexpr auto Colour = Warning ? Style::MAGENTA : Style::RED;
         const auto& record = info.value().get();
         const auto showThread  = instance.getIsThreaded();
 
-        std::cerr << format<Style::ITALIC, colour>("Previously allocated"s
-                                                   + (showThread ? " by " + instance.getThreadDescription(record.getAllocationThread()) : "")
-                                                   + " here:") << std::endl;
+        std::cerr << format<Style::ITALIC, Colour>("Previously allocated{} here:",
+                                                   showThread ? " by " + instance.getThreadDescription(record.getAllocationThread()) : "")
+                  << std::endl;
         record.printCreatedCallstack(std::cerr);
         std::cerr << std::endl;
         if (record.getDeallocationCallstack().has_value()) {
-            std::cerr << format<Style::ITALIC, colour>("Previously freed"s
-                                                       + (showThread ? " by " + instance.getThreadDescription(record.getDeallocationThread()) : "")
-                                                       + " here:") << std::endl;
+            std::cerr << format<Style::ITALIC, Colour>("Previously freed{} here:",
+                                                       showThread ? " by " + instance.getThreadDescription(record.getDeallocationThread()) : "")
+                      << std::endl;
             record.printDeletedCallstack(std::cerr);
             std::cerr << std::endl;
         }
