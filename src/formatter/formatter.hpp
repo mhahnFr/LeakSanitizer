@@ -73,7 +73,7 @@ enum class Style {
  * @tparam S the requested style
  */
 template<Style S>
-constexpr inline auto get() -> const char * {
+constexpr static inline auto get() -> const char* {
     if (!printFormatted()) {
         switch (S) {
             case Style::BAR_EMPTY:  return ".";
@@ -110,7 +110,7 @@ constexpr inline auto get() -> const char * {
  * @tparam S the style to clear
  */
 template<Style S>
-constexpr inline auto clear() -> const char * {
+constexpr static inline auto clear() -> const char* {
     if (!printFormatted()) {
         return "";
     }
@@ -138,7 +138,7 @@ constexpr inline auto clear() -> const char * {
  *
  * @return the corresponding escape code
  */
-inline auto clearAll() -> const char* {
+constexpr static inline auto clearAll() -> const char* {
     return printFormatted() ? "\033[0m" : "";
 }
 
@@ -163,7 +163,7 @@ inline auto getString() -> std::string {
  * @tparam S the requested styles
  */
 template<Style... S>
-inline auto get(std::ostream & out) -> std::ostream & {
+constexpr static inline auto get(std::ostream& out) -> std::ostream& {
     ((out << get<S>()), ...);
     return out;
 }
@@ -189,7 +189,7 @@ inline auto clearString() -> std::string {
  * @tparam S the requested styles
  */
 template<Style... S>
-inline auto clear(std::ostream & out) -> std::ostream & {
+constexpr static inline auto clear(std::ostream& out) -> std::ostream& {
     ((out << clear<S>()), ...);
     return out;
 }
@@ -224,7 +224,7 @@ struct format {
 };
 
 template<Style... S>
-constexpr inline auto operator<<(std::ostream& out, const format<S...>& f) -> std::ostream& {
+constexpr static inline auto operator<<(std::ostream& out, const format<S...>& f) -> std::ostream& {
     return out << get<S...> << f.str << clear<S...>;
 }
 
