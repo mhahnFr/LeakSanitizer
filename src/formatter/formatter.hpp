@@ -220,7 +220,17 @@ struct format {
     const std::string str;
 
     template<typename T>
-    constexpr inline explicit format(const T& value): str((std::stringstream() << value).str()) {}
+    constexpr inline explicit format(T&& value): format("{}", std::forward<T&&>(value)) {}
+
+    template<>
+    constexpr inline explicit format(std::string_view&& string): str(string) {}
+
+    template<typename... Args>
+    constexpr inline explicit format(std::format_string<Args...>&& str, Args&&... args): str(std::format(std::forward<decltype(str)>(str), std::forward<Args&&>(args)...)) {}
+
+    constexpr inline auto formattedString() const {
+        return (get<S>(), ...) + str + (clear<S>(), ...);
+    }
 };
 
 template<Style... S>
