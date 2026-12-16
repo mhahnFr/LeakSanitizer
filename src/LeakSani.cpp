@@ -708,7 +708,7 @@ LSan::LSan(): saniKey(createSaniKey()), signalStack(getSignalStack()) {
     registerFunction(asHandler(handlers::crashWithTrace), SIGEMT, useAltStack);
 #endif
 
-    std::set_terminate(exceptionHandler);
+    std::set_terminate(crashWarner::exceptionHandler);
 }
 
 LSan::~LSan() {

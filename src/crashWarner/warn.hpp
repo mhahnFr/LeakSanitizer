@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2023 - 2024  mhahnFr
+ * Copyright (C) 2023 - 2024, 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -27,7 +27,7 @@
 
 #include "../MallocInfo.hpp"
 
-namespace lsan {
+namespace lsan::crashWarner {
 /**
  * @brief Prints the given message and a callstack up to the given omitting address.
  *
@@ -46,7 +46,7 @@ void warn(const std::string& message);
  * @param message the message to be printed
  * @param info the optional allocation record
  */
-void warn(const std::string & message,
+void warn(const std::string& message,
           const std::optional<MallocInfo::CRef>& info);
 }
 

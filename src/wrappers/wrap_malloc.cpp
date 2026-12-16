@@ -126,7 +126,7 @@ constexpr static inline void ifNotIgnored(F&& func, Args&& ...args) {
         ifNotIgnored([&] (auto& tracker LOCKING_TIME) {                                            \
             BENCH({                                                                                \
                 if (behaviour::getBehaviour().zeroAllocation() && (allocSize) == 0) [[unlikely]] { \
-                    warn("Implementation-defined allocation of size 0");                           \
+                    crashWarner::warn("Implementation-defined allocation of size 0");              \
                 }                                                                                  \
                 tracker.addMalloc(MallocInfo(ptr, (allocSize)));                                   \
             }, std::chrono::nanoseconds, trackingTime);                                            \
@@ -143,11 +143,11 @@ constexpr static inline void ifNotIgnored(F&& func, Args&& ...args) {
  */
 constexpr static inline void removeAllocation(void* ptr, trackers::ATracker& tracker) {
     if (ptr == nullptr && behaviour::getBehaviour().freeNull()) [[unlikely]] {
-        warn("Free of NULL");
+        crashWarner::warn("Free of NULL");
     } else if (ptr != nullptr) {
         if (const auto& [removed, previousAlloc] = tracker.removeMalloc(ptr);
             behaviour::getBehaviour().invalidFree() && !removed) [[unlikely]] {
-            crashOrWarn(createInvalidFreeMessage(ptr, bool(previousAlloc)), previousAlloc);
+            crashWarner::crashOrWarn(createInvalidFreeMessage(ptr, bool(previousAlloc)), previousAlloc);
         }
     }
 }
@@ -349,10 +349,10 @@ REPLACE(auto, posix_memalign)(void** memPtr, const std::size_t alignment, const 
         ifNotIgnored([&] (auto& tracker LOCKING_TIME) {
             BENCH({
                 if (alignment == 0 || alignment % 2 != 0 || alignment % sizeof(void*) != 0) {
-                    warn("posix_memalign with invalid alignment of " + std::to_string(alignment));
+                    crashWarner::warn("posix_memalign with invalid alignment of " + std::to_string(alignment));
                 }
                 if (behaviour::getBehaviour().zeroAllocation() && size == 0) {
-                    warn("Implementation-defined allocation of size 0");
+                    crashWarner::warn("Implementation-defined allocation of size 0");
                 }
                 if (*memPtr != wasPtr) {
                     tracker.addMalloc(MallocInfo(*memPtr, size));

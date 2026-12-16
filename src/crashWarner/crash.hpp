@@ -27,7 +27,7 @@
 
 #include "../MallocInfo.hpp"
 
-namespace lsan {
+namespace lsan::crashWarner {
 /**
  * @brief Terminates the linked program and prints the given message and a callstack.
  *

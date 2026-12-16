@@ -27,7 +27,7 @@
 
 #include "../behaviour/getBehaviour.hpp"
 
-namespace lsan {
+namespace lsan::crashWarner {
 /**
  * Calls either @c crash or @c warn with the given arguments.
  *

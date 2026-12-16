@@ -45,7 +45,7 @@
 #include "../lsanMisc.hpp"
 #include "../utils/utils.hpp"
 
-namespace lsan {
+namespace lsan::crashWarner {
 namespace {
 /**
  * Demangles the given C string.
@@ -96,10 +96,10 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
         } catch (std::exception& e) {
             handleException(e);
         } catch (...) {
-            crashWarner::crashForce("Unknown uncaught exception");
+            crashForce("Unknown uncaught exception");
         }
     }
-    crashWarner::crashForce("Terminating without active exception");
+    crashForce("Terminating without active exception");
 }
 
 [[noreturn]] void mhExceptionHandler() noexcept {
@@ -111,7 +111,7 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
             crashForce(std::format("Uncaught exception of type {}", exceptionType));
         }
     }
-    crashWarner::crashForce("Terminating with unknown exception");
+    crashForce("Terminating with unknown exception");
 }
 
 #ifdef LSAN_OS_MACOS
@@ -141,9 +141,9 @@ constexpr inline auto demangle(const char* string) noexcept -> std::string {
         }
     }
     if (callstack) {
-        crashWarner::crashForce(stream.str(), std::nullopt, std::move(*callstack));
+        crashForce(stream.str(), std::nullopt, std::move(*callstack));
     }
-    crashWarner::crashForce(stream.str());
+    crashForce(stream.str());
 }
 #endif
 }

@@ -29,7 +29,7 @@
 #include "../formatter/formatter.hpp"
 #include "../signals/signals.hpp"
 
-namespace lsan {
+namespace lsan::crashWarner {
 namespace {
 /**
  * Prints the given message, the allocation information found in the

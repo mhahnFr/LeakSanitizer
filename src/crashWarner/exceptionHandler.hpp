@@ -32,7 +32,7 @@
 # include <objc/objc.h>
 #endif
 
-namespace lsan {
+namespace lsan::crashWarner {
 /**
  * @brief Handles the current exception pointer that is available.
  *
