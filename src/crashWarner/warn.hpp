@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef warn_hpp
-#define warn_hpp
+#ifndef crashWarner_warn_hpp
+#define crashWarner_warn_hpp
 
 #include <optional>
 #include <string>
@@ -50,4 +50,4 @@ void warn(const std::string& message,
           const std::optional<MallocInfo::CRef>& info);
 }
 
-#endif /* warn_hpp */
+#endif /* crashWarner_warn_hpp */
