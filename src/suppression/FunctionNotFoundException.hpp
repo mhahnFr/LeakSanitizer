@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2024 - 2025  mhahnFr
+ * Copyright (C) 2024 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -43,10 +43,11 @@ public:
      * @param function the name of the function
      * @param suppressionName the name of the suppression
      */
-    inline FunctionNotFoundException(const std::string& function, const std::string& suppressionName):
-        std::runtime_error("Function '" + function + "' not found for suppression '" + suppressionName + "'"),
+    constexpr inline FunctionNotFoundException(const std::string_view function, const std::string_view suppressionName):
+        std::runtime_error(std::format("Function '{}' not found for suppression '{}'", function, suppressionName)),
         functionName(function),
-        suppressionName(suppressionName) {}
+        suppressionName(suppressionName)
+    {}
 
     /**
      * Returns the name of the function that was not found.
