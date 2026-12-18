@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef helper_hpp
-#define helper_hpp
+#ifndef behaviour_helper_hpp
+#define behaviour_helper_hpp
 
 #include <cctype>
 #include <charconv>
@@ -151,4 +151,4 @@ constexpr inline auto getFrom(const char* value) -> std::optional<const char*> {
 }
 }
 
-#endif /* helper_hpp */
+#endif /* behaviour_helper_hpp */
