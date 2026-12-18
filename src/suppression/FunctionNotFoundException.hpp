@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef FunctionNotFoundException_hpp
-#define FunctionNotFoundException_hpp
+#ifndef suppression_FunctionNotFoundException_hpp
+#define suppression_FunctionNotFoundException_hpp
 
 #include <stdexcept>
 #include <string>
@@ -69,4 +69,4 @@ public:
 };
 }
 
-#endif /* FunctionNotFoundException_hpp */
+#endif /* suppression_FunctionNotFoundException_hpp */
