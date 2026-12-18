@@ -207,7 +207,7 @@ protected:
      *
      * @param info the allocation record
      */
-    inline void maybeAddToStats(const MallocInfo& info) override {
+    constexpr inline void maybeAddToStats(const MallocInfo& info) override {
         if (behaviour.statsActive()) [[unlikely]] {
             stats += info;
         }
@@ -236,11 +236,11 @@ public:
     auto operator=(const LSan&) -> LSan& = delete;
     auto operator=(LSan&&)      -> LSan& = delete;
 
-    inline auto operator new(const std::size_t count) -> void* {
+    constexpr inline auto operator new(const std::size_t count) -> void* {
         return real::malloc(count);
     }
 
-    inline void operator delete(void* ptr) {
+    constexpr inline void operator delete(void* ptr) {
         real::free(ptr);
     }
 
@@ -341,7 +341,7 @@ public:
      *
      * @return the mutex
      */
-    constexpr inline auto getMutex() -> std::recursive_mutex & {
+    constexpr inline auto getMutex() -> std::recursive_mutex& {
         return mutex;
     }
 
@@ -350,7 +350,7 @@ public:
      *
      * @return the mutex
      */
-    constexpr inline auto getInfoMutex() -> std::mutex & {
+    constexpr inline auto getInfoMutex() -> std::mutex& {
         return infoMutex;
     }
 
@@ -366,7 +366,7 @@ public:
      * @param out the output stream to print to
      * @return the given output stream
      */
-    inline auto maybeHintCallstackSize(std::ostream& out) const -> std::ostream& {
+    constexpr inline auto maybeHintCallstackSize(std::ostream& out) const -> std::ostream& {
         hinter::maybeHintCallstackSize(out, callstackSizeExceeded);
         return out;
     }
@@ -394,7 +394,7 @@ public:
      *
      * @return the current statistics instance
      */
-    constexpr inline auto getStats() const -> const Stats & {
+    constexpr inline auto getStats() const -> const auto& {
         return stats;
     }
 
@@ -423,7 +423,7 @@ public:
      *
      * @param sp the stack pointer
      */
-    inline void setSP(void* sp) {
+    constexpr inline void setSP(void* sp) {
         threads.at(std::this_thread::get_id()).setSP(sp);
     }
 #endif
