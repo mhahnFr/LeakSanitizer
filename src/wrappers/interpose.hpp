@@ -1,7 +1,7 @@
 /*
  * LeakSanitizer - Small library showing information about lost memory.
  *
- * Copyright (C) 2023 - 2025  mhahnFr
+ * Copyright (C) 2023 - 2026  mhahnFr
  *
  * This file is part of the LeakSanitizer.
  *
@@ -19,8 +19,8 @@
  * LeakSanitizer, see the file LICENSE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef interpose_hpp
-#define interpose_hpp
+#ifndef wrappers_interpose_hpp
+#define wrappers_interpose_hpp
 
 #include "../utils/definitions.hpp"
 
@@ -99,4 +99,4 @@ RET lsan::NAME
 
 #endif
 
-#endif /* interpose_hpp */
+#endif /* wrappers_interpose_hpp */
