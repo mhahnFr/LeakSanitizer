@@ -40,7 +40,7 @@ void maybeHintCallstackSize(std::ostream& out, bool exceeded);
  * @param out the output stream to print onto
  * @return the given output stream
  */
-static inline auto hintBegin(std::ostream& out) -> std::ostream& {
+static inline constexpr auto hintBegin(std::ostream& out) -> std::ostream& {
     return out << "  --   ";
 }
 }
