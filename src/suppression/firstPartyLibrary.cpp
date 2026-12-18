@@ -36,7 +36,7 @@ enum class Classification: std::uint8_t {
     /** Indicates the file path is first party.    */
     firstParty,
     /** Indicates the file path is user-defined.   */
-    none
+    none,
 };
 
 /** Caches the classifications of the file paths. */
